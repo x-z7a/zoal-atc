@@ -1,0 +1,47 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 128175000,
+  "role": "approach",
+  "station": "CYOW_APP",
+  "stationName": "OTTAWA TERMINAL",
+  "lines": [
+    {
+      "kind": "atc",
+      "text": "TEST123, radar contact, one five miles northeast of Ottawa. Expect RNAV Zulu runway two five approach.",
+      "spokenBy": "approach"
+    },
+    {
+      "kind": "pilot",
+      "text": "OTTAWA TERMINAL, TEST123, field in sight runway 25"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, cleared visual approach runway two five.",
+      "spokenBy": "approach"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "ask:landing_runway",
+        "label": "Runway?",
+        "sentence": "OTTAWA TERMINAL, TEST123, confirm landing runway"
+      },
+      {
+        "key": "ask:field_ceiling_ft",
+        "label": "Ceiling?",
+        "sentence": "OTTAWA TERMINAL, TEST123, say ceiling"
+      },
+      {
+        "key": "ask:tower_frequency",
+        "label": "Tower freq?",
+        "sentence": "OTTAWA TERMINAL, TEST123, say tower frequency"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "OTTAWA TERMINAL, TEST123, radio check"
+      }
+    ]
+  }
+}

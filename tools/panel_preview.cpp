@@ -3,7 +3,7 @@
 // scripted console, rasterized in software.
 //
 //   panel_preview <fonts-dir> <out.ppm> [home|settings] [graphite|daylight|night]
-//                 [width height] [scale] [full|empty|unreachable|armed]
+//                 [width height] [scale] [full|empty|unreachable|armed|nocsl|tcas-held]
 //                 [mouse_x mouse_y]
 //   panel_preview <fonts-dir> <out.ppm> hud [graphite|daylight|night]
 //                 [width height] [scale] <scene.json> [open-choice-key] [typed]
@@ -587,6 +587,10 @@ int main(int argc, char **argv) {
   traffic.chase_distance_m = 60.0;
   traffic.csl.folder = "/X-Plane 12/Resources/plugins/LiveTraffic/Resources/CSL";
   traffic.csl.models = 1874;
+  if (mode == "tcas-held") {
+    // Another plugin took X-Plane's AI slots first: drawn, but not on TCAS.
+    traffic.tcas_holder = "LiveTraffic";
+  }
   if (mode == "nocsl") {
     // No models anywhere: the tab is the folder picker.
     traffic = gui::TrafficPanel{};

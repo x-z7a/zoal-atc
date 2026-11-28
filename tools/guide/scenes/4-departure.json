@@ -1,0 +1,79 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 128175000,
+  "role": "departure",
+  "station": "CYOW_DEP",
+  "stationName": "OTTAWA DEPARTURE",
+  "lines": [
+    {
+      "kind": "atc",
+      "text": "TEST123, radar contact, four miles northeast of Ottawa.",
+      "spokenBy": "departure"
+    },
+    {
+      "kind": "pilot",
+      "text": "OTTAWA DEPARTURE, TEST123, request 9000 feet"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, climb and maintain niner thousand.",
+      "spokenBy": "departure"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "climb",
+        "label": "Altitude",
+        "sentence": "",
+        "options": [
+          {
+            "key": "climb:9000",
+            "label": "9000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 9000 feet"
+          },
+          {
+            "key": "climb:3000",
+            "label": "3000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 3000 feet"
+          },
+          {
+            "key": "climb:4000",
+            "label": "4000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 4000 feet"
+          },
+          {
+            "key": "climb:5000",
+            "label": "5000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 5000 feet"
+          },
+          {
+            "key": "climb:6000",
+            "label": "6000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 6000 feet"
+          },
+          {
+            "key": "climb:7000",
+            "label": "7000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 7000 feet"
+          },
+          {
+            "key": "climb:8000",
+            "label": "8000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 8000 feet"
+          },
+          {
+            "key": "climb:10000",
+            "label": "10000 ft",
+            "sentence": "OTTAWA DEPARTURE, TEST123, request 10000 feet"
+          }
+        ]
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "OTTAWA DEPARTURE, TEST123, radio check"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 118800000,
+  "role": "tower",
+  "station": "CYOW_TWR",
+  "lines": [
+    {
+      "kind": "pilot",
+      "text": "Tower, TEST123, ready for departure, runway 25"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, runway two five, wind two five zero at eight, cleared for takeoff.",
+      "spokenBy": "tower"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "ask:surface_wind",
+        "label": "Wind?",
+        "sentence": "Tower, TEST123, request wind check"
+      },
+      {
+        "key": "ask:departure_frequency",
+        "label": "Departure freq?",
+        "sentence": "Tower, TEST123, say departure frequency"
+      },
+      {
+        "key": "ask:ground_frequency",
+        "label": "Ground freq?",
+        "sentence": "Tower, TEST123, say ground frequency"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "Tower, TEST123, radio check"
+      }
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 132850000,
+  "role": "center",
+  "station": "CZUL_CTR",
+  "stationName": "MONTREAL",
+  "lines": [
+    {
+      "kind": "atc",
+      "text": "TEST123, radar contact.",
+      "spokenBy": "center"
+    },
+    {
+      "kind": "pilot",
+      "text": "MONTREAL, TEST123, request climb to flight level 270"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, climb and maintain flight level two seven zero.",
+      "spokenBy": "center"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "level",
+        "label": "Altitude",
+        "sentence": "",
+        "options": [
+          {
+            "key": "level:27000",
+            "label": "FL270",
+            "sentence": "MONTREAL, TEST123, request climb to flight level 270"
+          },
+          {
+            "key": "level:31000",
+            "label": "FL310",
+            "sentence": "MONTREAL, TEST123, request climb to flight level 310"
+          },
+          {
+            "key": "level:29000",
+            "label": "FL290",
+            "sentence": "MONTREAL, TEST123, request climb to flight level 290"
+          },
+          {
+            "key": "level:25000",
+            "label": "FL250",
+            "sentence": "MONTREAL, TEST123, request climb to flight level 250"
+          },
+          {
+            "key": "level:21000",
+            "label": "FL210",
+            "sentence": "MONTREAL, TEST123, request descent to flight level 210"
+          },
+          {
+            "key": "level:19000",
+            "label": "FL190",
+            "sentence": "MONTREAL, TEST123, request descent to flight level 190"
+          },
+          {
+            "key": "level:17000",
+            "label": "17000 ft",
+            "sentence": "MONTREAL, TEST123, request descent to 17000 feet"
+          },
+          {
+            "key": "level:15000",
+            "label": "15000 ft",
+            "sentence": "MONTREAL, TEST123, request descent to 15000 feet"
+          }
+        ]
+      },
+      {
+        "key": "ask:assigned_level_ft",
+        "label": "Level?",
+        "sentence": "MONTREAL, TEST123, confirm assigned level"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "MONTREAL, TEST123, radio check"
+      }
+    ]
+  }
+}

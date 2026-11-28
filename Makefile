@@ -104,7 +104,7 @@ else
 CMAKE_GENERATOR :=
 endif
 
-.PHONY: help build test plugin preview gate whisper-src imgui-src freetype-src inter sherpa-onnx models \
+.PHONY: help build test plugin preview guide guide-serve guide-check guide-images guide-scenes gate whisper-src imgui-src freetype-src inter sherpa-onnx models \
 	install-plugin release-plugin archive-plugin release-all clean
 
 .DEFAULT_GOAL := help
@@ -115,6 +115,10 @@ help:
 	@echo "  test            build and run the SDK-free C++ core tests"
 	@echo "  plugin          build the .xpl (fetches the X-Plane SDK, miniaudio, ImGui, FreeType)"
 	@echo "  preview         render the panel off-screen to PNGs in build-preview/ (no X-Plane)"
+	@echo "  guide           build the pilot's guide (guide/, MkDocs) into build-guide/"
+	@echo "  guide-serve     serve the pilot's guide locally with live reload"
+	@echo "  guide-images    render the guide's screenshots into guide/images/ (no X-Plane)"
+	@echo "  guide-scenes    refresh the guide's HUD scenes from the console (ZOAL_ATC_CONSOLE=)"
 	@echo "  gate            the pre-done gate: the core tests"
 	@echo "  install-plugin  build and install into X-Plane (LOCAL_XPLANE_PLUGIN_DIR=)"
 	@echo "  models          fetch the transcription model and the controller voices"
@@ -189,6 +193,48 @@ preview: imgui-src freetype-src inter
 		if command -v sips >/dev/null; then sips -s format png "$(PREVIEW_BUILD_DIR)/labels-$$theme.ppm" --out "$(PREVIEW_BUILD_DIR)/labels-$$theme.png" >/dev/null; fi; \
 	done
 	@echo "panel previews in $(PREVIEW_BUILD_DIR)"
+
+# --- the pilot's guide ----------------------------------------------------------
+
+# The guide is Markdown in guide/, built by MkDocs and published to GitHub
+# Pages by .github/workflows/guide.yml on every push to main that touches it.
+# These targets are for writing it locally; nothing here is in the gate.
+GUIDE_VENV ?= $(ROOT_DIR)/.venv-guide
+GUIDE_PYTHON ?= python3
+ZOAL_ATC_CONSOLE ?= $(abspath $(ROOT_DIR)/../atc)
+
+$(GUIDE_VENV)/bin/mkdocs: tools/guide/requirements.txt
+	$(GUIDE_PYTHON) -m venv "$(GUIDE_VENV)"
+	"$(GUIDE_VENV)/bin/pip" install --quiet -r tools/guide/requirements.txt
+	@touch "$@"
+
+guide: $(GUIDE_VENV)/bin/mkdocs guide-check
+	"$(GUIDE_VENV)/bin/mkdocs" build
+
+guide-serve: $(GUIDE_VENV)/bin/mkdocs
+	"$(GUIDE_VENV)/bin/mkdocs" serve
+
+# The guide is public and names no navigation data provider: what a controller
+# knows comes from the pilot's own simulator. CI runs the same check.
+guide-check:
+	@! grep -rniE 'navigraph|jeppesen|little ?navmap|vatsim' guide/ || \
+		{ echo "guide names a navigation data provider" >&2; exit 1; }
+
+# The screenshots, drawn by the plugin's own UI code with panel_preview. The
+# HUD shots come from tools/guide/scenes (see guide-scenes). Needs ImageMagick
+# (or sips on macOS, which converts without compressing).
+guide-images: preview
+	tools/guide/images.sh "$(PREVIEW_BUILD_DIR)/panel_preview" "$(ZOAL_ATC_INTER)" tools/guide/scenes guide/images
+
+# The HUD scenes are written by the console's own controller tests (atc
+# internal/scenario, ZOAL_ATC_HUD_SCENES), so the HUD shots carry the real
+# controllers' words and buttons. Run when phraseology or a menu changes, then
+# guide-images.
+guide-scenes:
+	cd "$(ZOAL_ATC_CONSOLE)" && ZOAL_ATC_HUD_SCENES="$(ROOT_DIR)/tools/guide/scenes" \
+		go test ./internal/atc/delivery/ ./internal/atc/ground/ ./internal/atc/tower/ \
+		./internal/atc/departure/ ./internal/atc/approach/ ./internal/atc/center/ \
+		./internal/atc/oceanic/ -run ByButtonWithNoModel -count=1
 
 $(SDK_SENTINEL):
 	@echo "Downloading X-Plane SDK $(SDK_VERSION)..."

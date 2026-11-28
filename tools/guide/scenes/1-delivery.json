@@ -1,0 +1,57 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 121000000,
+  "role": "delivery",
+  "station": "CYOW_DEL",
+  "lines": [
+    {
+      "kind": "pilot",
+      "text": "Ottawa Clearance, TEST123, request IFR clearance to CYYZ"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, cleared to Toronto Lester B Pearson Intl airport, climb and maintain flight level two three zero, departure frequency one two eight point one seven five, squawk two five two seven, altimeter two niner niner two.",
+      "spokenBy": "delivery"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "readback:dfd2068faaca",
+        "label": "Read back",
+        "sentence": "cleared to Toronto Lester B Pearson Intl airport, climbing to flight level two three zero, departure frequency one two eight point one seven five, squawk two five two seven, altimeter two niner niner two, TEST123",
+        "readback": true
+      },
+      {
+        "key": "ask:assigned_squawk",
+        "label": "Squawk?",
+        "sentence": "Ottawa Clearance, TEST123, confirm squawk"
+      },
+      {
+        "key": "ask:cleared_altitude_ft",
+        "label": "Altitude?",
+        "sentence": "Ottawa Clearance, TEST123, confirm cleared altitude"
+      },
+      {
+        "key": "ask:departure_frequency",
+        "label": "Departure freq?",
+        "sentence": "Ottawa Clearance, TEST123, say departure frequency"
+      },
+      {
+        "key": "ask:altimeter",
+        "label": "Altimeter?",
+        "sentence": "Ottawa Clearance, TEST123, request altimeter"
+      },
+      {
+        "key": "ask:ground_frequency",
+        "label": "Ground freq?",
+        "sentence": "Ottawa Clearance, TEST123, say ground frequency"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "Ottawa Clearance, TEST123, radio check"
+      }
+    ]
+  }
+}

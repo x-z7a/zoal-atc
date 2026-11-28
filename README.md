@@ -9,6 +9,10 @@ panel and HUD, and talks to a `zoal-atc-console` server over a WebSocket.
 by the console's deterministic state machines. The plugin reports what the pilot
 said and what the simulator is doing, and renders and speaks what comes back.
 
+**Flying with it?** Read the [pilot's guide](https://x-z7a.github.io/zoal-atc/):
+installing, your first flight, how to work ATC and what it does not do. Its
+source is Markdown in [`guide/`](guide/); see [Writing the guide](#writing-the-guide).
+
 > **Not an approved operating procedure.** The phraseology, separation standards,
 > airport procedures and authority rules this system produces are a software
 > artifact. Validate them against your operating jurisdiction before any
@@ -128,3 +132,23 @@ components (Dear ImGui, FreeType, Inter, miniaudio, whisper.cpp, sherpa-onnx and
 the models) are downloaded at build time; their notices travel in every release
 under `licenses/`, and are listed in
 [`licenses-third-party/THIRD-PARTY.txt`](licenses-third-party/THIRD-PARTY.txt).
+
+## Writing the guide
+
+The pilot's guide is Markdown in `guide/`, built with
+[MkDocs](https://www.mkdocs.org/) and Material for MkDocs, and published to
+GitHub Pages by `.github/workflows/guide.yml` on every push to `main` that
+touches it. Pull requests that touch it build it too, strictly, so a broken
+link fails before merge.
+
+- `make guide-serve` serves it locally with live reload; `make guide` builds it
+  into `build-guide/`. Both make a Python virtualenv in `.venv-guide/`.
+- `make guide-images` redraws the screenshots in `guide/images/` with the
+  plugin's own UI code (`tools/panel_preview.cpp`), no X-Plane. Run it when the
+  panel or HUD changes, and commit the PNGs.
+- `make guide-scenes` refreshes the HUD scenes in `tools/guide/scenes/` from
+  the console's own controller tests (`ZOAL_ATC_CONSOLE`, default `../atc`),
+  so the HUD shots carry the real controllers' words. Run it when phraseology
+  or a controller's buttons change, then `make guide-images`.
+- The guide is public and names no navigation data provider; `make
+  guide-check` (and CI) refuse a page that does.

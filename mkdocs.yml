@@ -1,0 +1,60 @@
+# The pilot's guide, published to GitHub Pages by .github/workflows/guide.yml
+# on every push to main that touches it. Pages are Markdown in guide/; the
+# screenshots in guide/images/ are rendered by `make guide-images`.
+site_name: ZOAL ATC
+site_description: Voice air traffic control for X-Plane 12 — the pilot's guide
+site_url: https://x-z7a.github.io/zoal-atc/
+repo_url: https://github.com/x-z7a/zoal-atc
+repo_name: x-z7a/zoal-atc
+edit_uri: edit/main/guide/
+docs_dir: guide
+site_dir: build-guide
+strict: true
+
+nav:
+  - Quick start: index.md
+  - How to use ATC: using-atc.md
+  - Limitations: limitations.md
+  - Other traffic plugins: other-traffic.md
+  - About: about.md
+
+theme:
+  name: material
+  features:
+    - navigation.instant
+    - navigation.footer
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/x-z7a/zoal-atc
+    - icon: fontawesome/brands/discord
+      link: https://discord.gg/wWbTuueRdC
