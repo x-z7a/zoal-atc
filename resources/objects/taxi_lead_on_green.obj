@@ -2,39 +2,29 @@ I
 800
 OBJ
 
-# A green taxiway centreline light, aimed back down the route at the aircraft
-# following it (+Z is behind the instance's heading).
+# A green taxiway centreline light, seen by the aircraft following the route.
 #
 # Two lights in one, because X-Plane has none that serves both. At night it is
 # X-Plane's own taxi_g, the light airport scenery uses; but that is an airport
-# light, and X-Plane switches airport lights off by day, so by day the route
-# was not lit at all (x-z7a/atc#1185). By day the 50 cm lens glows: a lit
-# texture at daylight luminance, scaled per instance by
-# zoal_atc/taxi_lights/daylight, which the plugin sets to one less the sim's
-# airport light level, so the lens hands over to the sprite as the airport
-# lights come on.
+# light, and X-Plane switches airport lights off by day (x-z7a/atc#1185). By
+# day it is spot_params_bb_day_pm, X-Plane's parameterised billboard that is
+# drawn in daylight, in taxi_g's green. A billboard keeps a size on screen at
+# any distance, so the whole lit stretch shows rather than the one or two
+# lenses close enough to be more than a pixel; and it is a glow, not a tile.
+#
+# Which one shows is zoal_atc/taxi_lights/daylight, set per instance by the
+# plugin to one less the sim's airport light level: the day light above one
+# half, taxi_g below it.
 
-TEXTURE taxi_lights.png
-TEXTURE_LIT taxi_lights.png
-GLOBAL_luminance 8000
-POINT_COUNTS 4 0 0 6
+POINT_COUNTS 0 0 0 0
 
-VT -0.250 0.030 -0.250 0 1 0 0.25 0.50
-VT 0.250 0.030 -0.250 0 1 0 0.25 0.50
-VT 0.250 0.030 0.250 0 1 0 0.25 0.50
-VT -0.250 0.030 0.250 0 1 0 0.25 0.50
-
-IDX 0
-IDX 1
-IDX 2
-IDX 0
-IDX 2
-IDX 3
-
-ATTR_no_cull
-ATTR_light_level 0 1 zoal_atc/taxi_lights/daylight
-ATTR_shiny_rat 0.0
-TRIS 0 6
-
+ANIM_begin
+ANIM_hide 0.5 1 zoal_atc/taxi_lights/daylight
 LIGHT_NAMED taxi_g 0 0.08 0
 LIGHT_NAMED taxi_g_halo 0 0.05 0
+ANIM_end
+
+ANIM_begin
+ANIM_hide 0 0.4999 zoal_atc/taxi_lights/daylight
+LIGHT_PARAM spot_params_bb_day_pm 0 0.10 0 0.0 1.36 0.35 3000 0 0 0 1
+ANIM_end
