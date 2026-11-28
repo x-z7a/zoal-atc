@@ -76,15 +76,18 @@ search never crosses from one into the other.
   `objects/taxi_stop_bar.obj`) placed on the terrain with a probe, and placed
   again every five seconds because the sim's local origin moves.
 - At night the light is X-Plane's own: each green is a `taxi_g` named
-  light, the centreline light airport scenery uses, aimed back down the
-  route at the aircraft following it, and the stop bar is a row of six
-  `taxi_r` 3 m apart. Those are airport lights, which X-Plane switches off
-  by day, so by day the route showed nothing at all (x-z7a/atc#1185). By day
-  the lenses under them glow instead: a lit texture at 8,000 nits
-  (`GLOBAL_luminance`), scaled per instance by the object dataref
-  `zoal_atc/taxi_lights/daylight`, which the plugin sets to one less
-  `sim/graphics/scenery/airport_light_level` whenever it places a light. The
-  lens fades as the airport lights come up and the sprite takes over.
+  light, the centreline light airport scenery uses, and the stop bar is a
+  row of six `taxi_r` 3 m apart. Those are airport lights, which X-Plane
+  switches off by day, so by day the route showed nothing at all
+  (x-z7a/atc#1185). By day each is `spot_params_bb_day_pm` instead, X-Plane's
+  parameterised billboard that is drawn in daylight, at 3,000 cd in the same
+  green or red. It replaced a 50 cm lit lens on the pavement, which from the
+  cockpit was a green tile close up and less than a pixel a few lights on, so
+  a pilot saw two lights of thirty: a billboard keeps a size on screen at any
+  distance. The object dataref `zoal_atc/taxi_lights/daylight`, which the
+  plugin sets to one less `sim/graphics/scenery/airport_light_level`
+  whenever it places a light, chooses between them: the day light above one
+  half, the airport light below it.
 
 ## The pilot's setting
 
