@@ -1,3 +1,8 @@
+---
+hide:
+  - toc
+---
+
 # About
 
 ZOAL ATC has two halves: the **X-Plane plugin** in your cockpit, and the
