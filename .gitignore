@@ -21,3 +21,6 @@ gui/zoal-atc/dist
 /sdk
 /vendor
 *.swp
+
+# The pilot's guide's MkDocs virtualenv (make guide); its output is build-guide/.
+/.venv-guide/

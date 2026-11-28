@@ -1,0 +1,84 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 8831000,
+  "role": "oceanic",
+  "station": "CZQX_OCEANIC",
+  "stationName": "Gander Oceanic",
+  "lines": [
+    {
+      "kind": "pilot",
+      "text": "Gander Oceanic, TEST123, position, flight level 350, next AHEAD"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, roger, position report received, report AHEAD.",
+      "spokenBy": "oceanic"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "position_report",
+        "label": "Position report",
+        "sentence": "Gander Oceanic, TEST123, position, flight level 350, next AHEAD"
+      },
+      {
+        "key": "level",
+        "label": "Altitude",
+        "sentence": "",
+        "options": [
+          {
+            "key": "level:37000",
+            "label": "FL370",
+            "sentence": "Gander Oceanic, TEST123, request flight level 370"
+          },
+          {
+            "key": "level:36000",
+            "label": "FL360",
+            "sentence": "Gander Oceanic, TEST123, request flight level 360"
+          },
+          {
+            "key": "level:34000",
+            "label": "FL340",
+            "sentence": "Gander Oceanic, TEST123, request flight level 340"
+          },
+          {
+            "key": "level:33000",
+            "label": "FL330",
+            "sentence": "Gander Oceanic, TEST123, request flight level 330"
+          },
+          {
+            "key": "level:38000",
+            "label": "FL380",
+            "sentence": "Gander Oceanic, TEST123, request flight level 380"
+          },
+          {
+            "key": "level:32000",
+            "label": "FL320",
+            "sentence": "Gander Oceanic, TEST123, request flight level 320"
+          },
+          {
+            "key": "level:39000",
+            "label": "FL390",
+            "sentence": "Gander Oceanic, TEST123, request flight level 390"
+          },
+          {
+            "key": "level:31000",
+            "label": "FL310",
+            "sentence": "Gander Oceanic, TEST123, request flight level 310"
+          }
+        ]
+      },
+      {
+        "key": "ask:next_fix",
+        "label": "Next fix?",
+        "sentence": "Gander Oceanic, TEST123, confirm next fix"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "Gander Oceanic, TEST123, radio check"
+      }
+    ]
+  }
+}

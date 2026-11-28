@@ -1,0 +1,75 @@
+name: Pilot's guide
+
+# The pilot's guide (guide/, MkDocs) published to GitHub Pages. It builds on
+# every pull request that touches it, so a broken link fails before merge
+# (mkdocs.yml is strict), and deploys on a push to main. Screenshots are
+# committed, rendered locally by `make guide-images`: drawing them here would
+# mean building ImGui and FreeType on every docs change.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - guide/**
+      - mkdocs.yml
+      - tools/guide/requirements.txt
+      - .github/workflows/guide.yml
+  push:
+    branches: [main]
+    paths:
+      - guide/**
+      - mkdocs.yml
+      - tools/guide/requirements.txt
+      - .github/workflows/guide.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push replaces a queued one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/guide/requirements.txt
+
+      - name: Install MkDocs
+        run: pip install -r tools/guide/requirements.txt
+
+      # The guide is public and names no navigation data provider.
+      - name: Check the guide names no data provider
+        run: make guide-check
+
+      - name: Build
+        run: mkdocs build
+
+      - name: Upload
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build-guide
+
+  deploy:
+    name: Deploy
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

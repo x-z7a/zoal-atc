@@ -1,0 +1,51 @@
+{
+  "callsign": "TEST123",
+  "frequencyHz": 121900000,
+  "role": "ground",
+  "station": "FAA_COMPLEX_GND",
+  "lines": [
+    {
+      "kind": "pilot",
+      "text": "Ground, TEST123, request taxi, runway 14"
+    },
+    {
+      "kind": "atc",
+      "text": "TEST123, taxi to runway one four via Charlie, Alpha, hold short of runway one four.",
+      "spokenBy": "ground"
+    }
+  ],
+  "menu": {
+    "items": [
+      {
+        "key": "holding_short",
+        "label": "Holding short 14",
+        "sentence": "Ground, TEST123, holding short runway 14"
+      },
+      {
+        "key": "ask:runway_in_use",
+        "label": "Runway?",
+        "sentence": "Ground, TEST123, confirm runway in use"
+      },
+      {
+        "key": "ask:assigned_taxi_route",
+        "label": "Taxi route?",
+        "sentence": "Ground, TEST123, confirm taxi route"
+      },
+      {
+        "key": "ask:hold_short_of",
+        "label": "Hold short?",
+        "sentence": "Ground, TEST123, confirm hold short"
+      },
+      {
+        "key": "ask:tower_frequency",
+        "label": "Tower freq?",
+        "sentence": "Ground, TEST123, say tower frequency"
+      },
+      {
+        "key": "radio_check",
+        "label": "Radio check",
+        "sentence": "Ground, TEST123, radio check"
+      }
+    ]
+  }
+}

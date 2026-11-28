@@ -1,0 +1,197 @@
+# How to use ATC
+
+ZOAL ATC works like a real frequency. You call a controller on their channel,
+they answer on the radio tuned there, and they hand you to the next controller
+when you leave their area. This page covers the three ways to make a call, the
+reply languages, and the flow of a flight from gate to gate.
+
+## Three ways to make a call
+
+You can mix all three on one flight. Every call, however you make it, reaches
+the controller on the frequency your radio is tuned to, in the order you made
+them.
+
+### Push-to-talk
+
+Hold the push-to-talk key, speak, let go.
+
+- Your speech is transcribed **on your own computer**. The recording never
+  leaves the aircraft; only the words are sent.
+- The plugin is primed with your callsign, the station you are calling, the
+  runways and your filed route, so those words are heard correctly.
+- The radio and frequency are captured **when you press the key**. Retuning
+  while you talk does not send the call somewhere else.
+- Hold the key a moment before you start and let go only after you have
+  finished. Clipped words are the most common cause of "say again".
+- If the plugin mishears you, the panel's radio log shows exactly what it
+  heard.
+
+### Typing
+
+Type a call instead of speaking it:
+
+- In the **panel's composer** (Plugins → zoal-atc → Toggle Panel), type the
+  transmission and press **Send**.
+- On the **HUD's typing line**, if you have it turned on in Settings
+  (*Typing line on the HUD*), type and press **Enter**.
+
+![The HUD with "Ottawa Ground, TEST123, ready to taxi" typed on its typing line, above the buttons Ground offers](images/hud-typing.png)
+
+A typed call is treated exactly like a spoken one. Write it the way you would
+say it: *"Ottawa Ground, Air Canada 21, ready to taxi"*.
+
+### Buttons
+
+The controller on your frequency offers the calls that make sense right now as
+buttons on the HUD (*Calls by button*): **Check in**, **IFR clearance**,
+**Request pushback**, **Ready for departure**, **Read back**, **Say again**,
+**Position report**, and quick questions such as **Wind?**, **Squawk?**,
+**Runway?** or **Taxi route?**. Some have options, such as which departure
+procedure or **No SID**.
+
+![The HUD after a taxi readback: Ground says "contact Tower 118.8", and the first button tunes 118.800](images/hud-ground-handoff.png)
+
+- A button makes the call for you on the radio, in your own voice (*My voice*
+  in Settings), so you hear yourself call.
+- After a handoff, a button with the **next frequency** tunes your radio to it.
+- **Auto readback** (Settings) reads back each clearance or instruction for you
+  once it has finished playing. Off, you press **Read back** yourself.
+- The buttons change as the flight moves on. A button from an older menu that
+  no longer applies gets "say again", and the new menu replaces it.
+
+Buttons are the most reliable way to fly if speech recognition struggles with
+your accent or microphone.
+
+## Reply languages
+
+In the panel's **Settings → Reply language**, choose **English**, **Español** or
+**Français**. Changing it reconnects to ATC.
+
+- **Only the replies change.** Speak and type to ATC in **English**, whatever
+  language they answer in.
+- **Every controller** answers in the language you choose, from Delivery to
+  Oceanic.
+- Airport, fix, procedure and position names are said **as published**.
+- A Spanish or French reply is read by a Spanish or French voice.
+
+## Controller voices
+
+Each controller position keeps its own voice for the whole flight, so Ground,
+Tower and Departure sound like different people. A controller who works two
+positions on one channel (a tower that also works ground, say) speaks both in
+the same voice, because it is one person. Voices are chosen to fit the country:
+American and British English, and English with Spanish, French, Italian,
+Portuguese, Hindi, Japanese or Mandarin accents. They are filtered to sound like
+VHF and play on the COM radio tuned to that controller, so that radio's volume
+knob sets how loud they are.
+
+## Frequencies
+
+**A controller can only hear you on their frequency, and you only hear them on
+the radio tuned there.**
+
+- Use the frequency the airport or airspace publishes, or the one the last
+  controller gave you. Your chart or FMS has them; the panel's *Facility* card
+  shows the station you are tuned to.
+- If you retune before a reply is said, you will not hear it. The controller
+  knows it was not delivered and does not wait for a readback of something you
+  never heard.
+- Other pilots on the same frequency hear the controller talking to you, and
+  you see their exchanges in the radio log, marked as overheard. (You read
+  other pilots' calls; you do not hear their voices.)
+- At a small field one controller may work several positions. When the next
+  position is on the same channel you will hear **"remain this frequency"**.
+- At a field with no tower and no Clearance Delivery, the **Center** above it
+  gives your IFR clearance on its own frequency, with a **void time**: depart
+  before it, or call back.
+
+## The flow of a flight
+
+Each controller hands you to the next, just like real IFR. The usual order is
+below; small fields combine some of these.
+
+| Phase | Who | What you say | What you get |
+| --- | --- | --- | --- |
+| Clearance | Delivery (or Ground) | *"Clearance, Delta 123, IFR to Atlanta"* | Route, departure procedure, altitude, departure frequency, squawk. Read it back. |
+| Pushback | Ground (or Apron) | *"Ground, Delta 123, gate B4, request pushback"* | Push approval, or a wait for traffic. |
+| Taxi | Ground | *"Ground, Delta 123, ready to taxi"* | Runway, taxi route and hold short. Read back the runway, the route and **every hold short**. |
+| Takeoff | Tower | *"Tower, Delta 123, holding short runway 22L, ready"* | Line up and wait, or the takeoff clearance with the wind. |
+| Climb | Departure | Check in with your altitude | Radar identification, climbs, headings, traffic, and a handoff to Center. |
+| Cruise | Center | Check in with your level | Levels, direct-to on your route, traffic, the descent, and the next centre. |
+| Oceanic | Oceanic | Position reports over each reporting point | Report acknowledgements, levels and the handoff at the edge of the ocean area. No radar. |
+| Arrival | Approach | Check in with your altitude and the ATIS or "have the field" | Vectors, descents, speeds, the approach clearance and a handoff to Tower. |
+| Landing | Tower | *"Tower, Delta 123, ILS 24 at 8 miles"* | The landing clearance with the wind, or a go-around if the runway is not clear. |
+| Taxi in | Ground | *"Ground, Delta 123, clear of 24 at Kilo"* | A taxi route to the gate. |
+
+### What each controller offers
+
+The HUD while each controller works a flight: the last exchanges and the
+buttons that position offers at that moment. These are drawn from the
+console's own controller tests, so the words and buttons are the real ones.
+
+=== "Delivery"
+
+    ![The HUD with Delivery: an IFR clearance to Toronto, with Read back and questions about the squawk, altitude and departure frequency](images/hud-delivery.png)
+
+=== "Ground"
+
+    ![The HUD with Ground: a taxi instruction to runway 14 with a hold short, and buttons to report holding short or ask about the runway and route](images/hud-ground.png)
+
+=== "Tower"
+
+    ![The HUD with Tower: a takeoff clearance off runway 25 with the wind, and buttons to ask the wind, the departure and ground frequencies](images/hud-tower.png)
+
+=== "Departure"
+
+    ![The HUD with Departure: radar contact after departure and a climb to 9,000 feet, with buttons to request an altitude or make a radio check](images/hud-departure.png)
+
+=== "Approach"
+
+    ![The HUD with Approach: radar contact on arrival and a visual approach clearance to runway 25, with buttons to ask the runway, the ceiling and the tower frequency](images/hud-approach.png)
+
+=== "Center"
+
+    ![The HUD with Center: a climb to flight level 270 from Centre, and buttons to request an altitude or ask the level](images/hud-center.png)
+
+=== "Oceanic"
+
+    ![The HUD with Oceanic: a position report at flight level 350 acknowledged by Gander Oceanic, with buttons for the next position report, an altitude request and the next fix](images/hud-oceanic.png)
+
+If your client supports it, a taxi route you have read back is **lit in the
+cockpit**: follow the greens to the hold short.
+
+### Readbacks
+
+Read back what you were told, the way a real pilot would: altitudes, headings,
+speeds, frequencies, runways, hold shorts, squawk codes and clearances.
+
+- **Correct** — the controller carries on, often without a word.
+- **Wrong or incomplete** — the controller corrects you with the right
+  instruction. A taxi readback without the hold short is always wrong.
+- **Not understood** — "say again". Say it again.
+- **No readback** — after a while the controller reminds you.
+
+### Asking questions
+
+You can ask a controller things beyond the usual calls: *"what's the weather at
+Toronto"*, *"how far to the airport"*, *"what was the departure frequency
+again"*. The controller answers from what that position knows.
+
+Questions take a moment of thinking, so you will often hear **"stand by"** first
+and the answer a little later. If the controller cannot help, you hear
+**"unable"**, often with who can help or what to ask for instead.
+
+### Emergencies
+
+Declare one the normal way (*"Mayday, mayday, mayday"* or *"Pan-pan"*). The
+controller acknowledges and asks for the nature of the emergency and your
+intentions.
+
+## Good radio habits
+
+- Listen before you talk. Keep calls short.
+- Start with **who you are calling**, then **who you are**, then the request.
+- Say numbers the radio way: *"one two thousand"*, *"one one niner point five"*.
+- When unsure, ask: *"say again"* works for you too.
+
+Next: [Limitations](limitations.md).
