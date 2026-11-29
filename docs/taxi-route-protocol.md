@@ -81,9 +81,12 @@ search never crosses from one into the other.
   switches off by day, so by day the route showed nothing at all
   (x-z7a/atc#1185). By day each is `spot_params_bb_day_pm` instead, X-Plane's
   parameterised billboard that is drawn in daylight, at 3,000 cd in the same
-  green or red. The intensity is written `3000cd`, with its unit, as every
-  use in Laminar's own scenery writes it; written bare, the route showed
-  nothing by day at KORD. It replaced a 50 cm lit lens on the pavement, which from the
+  green or red. Its colour is a parameter, and X-Plane refuses a parameter
+  colour above 1 ("illegal param light spot_params_bb_day_pm" in Log.txt,
+  and the light is never drawn), so the green is taxi_g's scaled to
+  `0.0 1.0 0.26` and the red taxi_r's to `1.0 0.023 0.009`; the light table
+  may write `1.36`, an object may not. The intensity carries its unit,
+  `3000cd`, as every use in Laminar's own scenery writes it. It replaced a 50 cm lit lens on the pavement, which from the
   cockpit was a green tile close up and less than a pixel a few lights on, so
   a pilot saw two lights of thirty: a billboard keeps a size on screen at any
   distance. The object dataref `zoal_atc/taxi_lights/daylight`, which the
