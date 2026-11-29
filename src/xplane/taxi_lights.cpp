@@ -1,6 +1,8 @@
 #include "taxi_lights.hpp"
 
+#include "zoal_atc/taxi/centerlines.hpp"
 #include "zoal_atc/taxi/lead_on_lights.hpp"
+#include "zoal_atc/taxi/scenery_match.hpp"
 #include "zoal_atc/taxi/taxi_route.hpp"
 
 #include "XPLMDataAccess.h"
@@ -11,8 +13,12 @@
 
 #include <chrono>
 #include <deque>
+#include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <thread>
+#include <vector>
 
 namespace zoal_atc::xplane::taxi_lights {
 
@@ -100,6 +106,9 @@ void place(XPLMInstanceRef instance, const taxi::Light &light) {
 }
 
 XPLMInstanceRef make(XPLMObjectRef object) {
+  if (object == nullptr) {
+    return nullptr;
+  }
   return XPLMCreateInstance(object, kInstanceDatarefs);
 }
 
@@ -159,6 +168,71 @@ void light(double now) {
   }
 }
 
+std::string g_objects_dir;
+bool g_objects_tried = false;
+
+// The painted centrelines of each airport, read from the apt.dat this sim
+// draws it from. Global Airports' file is 380 MB and takes a second or more,
+// so it is read on a thread of its own, once per airport; a route is lit as
+// the console drew it and moved onto the paint when they arrive.
+std::mutex g_lines_mutex;
+std::map<std::string, std::shared_ptr<const taxi::Centerlines>> g_lines;
+std::vector<std::thread> g_readers;
+std::vector<std::string> g_reader_notes;
+// The airport the plan was snapped for; empty while it is the console's line.
+std::string g_snapped_for;
+
+std::shared_ptr<const taxi::Centerlines> centerlines_for(const std::string &icao) {
+  std::lock_guard<std::mutex> lock(g_lines_mutex);
+  auto found = g_lines.find(icao);
+  if (found != g_lines.end()) {
+    return found->second;
+  }
+  // Marked as asked for, so it is read once.
+  g_lines.emplace(icao, nullptr);
+  const std::string root = g_system_path;
+  g_readers.emplace_back([root, icao] {
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::string path = taxi::apt_dat_for_airport(root, icao);
+    std::ifstream apt(path, std::ios::binary);
+    auto lines = std::make_shared<taxi::Centerlines>(taxi::parse_centerlines(apt, icao));
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - t0)
+                        .count();
+    std::lock_guard<std::mutex> lock(g_lines_mutex);
+    // The SDK is the main thread's: the line is logged from there.
+    g_reader_notes.push_back("read " + std::to_string(lines->segments.size()) +
+                             " centreline pieces at " + icao + " from " + path + " in " +
+                             std::to_string(ms) + " ms");
+    g_lines[icao] = std::move(lines);
+  });
+  return nullptr;
+}
+
+// The plan for the route shown, on the paint when the paint is known.
+void plan_current() {
+  put_out();
+  g_along = 0.0;
+  g_last_placed = -1.0;
+  g_snapped_for.clear();
+  const auto &route = g_book.current();
+  if (!route) {
+    g_plan = {};
+    return;
+  }
+  auto points = route->points;
+  if (const auto lines = centerlines_for(route->airport)) {
+    points = taxi::snap_to_centerlines(points, *lines);
+    g_snapped_for = route->airport;
+  }
+  g_plan = taxi::plan_lights(points);
+  log("lit " + route->route_id + " at " + route->airport + ", " +
+      std::to_string(g_plan.lights.size()) + " lights over " +
+      std::to_string(static_cast<int>(g_plan.length_m)) + " m" +
+      (g_snapped_for.empty() ? " (the console's line; the paint is still being read)"
+                             : " on the painted centreline"));
+}
+
 } // namespace
 
 bool start(const std::string &plugin_root, const std::string &system_path,
@@ -168,13 +242,11 @@ bool start(const std::string &plugin_root, const std::string &system_path,
     return false;
   }
   const std::string objects = plugin_root + "/objects/";
-  g_green = XPLMLoadObject((objects + "taxi_lead_on_green.obj").c_str());
-  g_red = XPLMLoadObject((objects + "taxi_stop_bar.obj").c_str());
-  if (g_green == nullptr || g_red == nullptr) {
-    log("the light objects are missing from " + objects + "; taxi routes are not lit");
-    stop();
-    return false;
-  }
+  g_objects_dir = objects;
+  // The objects are loaded on the first tick, not here: at plugin start
+  // X-Plane has not read its light definitions yet, and refuses every
+  // parameterised light ("illegal param light spot_params_bb_day_pm"), so
+  // the day lamps and spills never existed. Named lights load either way.
   g_probe = XPLMCreateProbe(xplm_ProbeY);
   g_lat = XPLMFindDataRef("sim/flightmodel/position/latitude");
   g_lon = XPLMFindDataRef("sim/flightmodel/position/longitude");
@@ -188,6 +260,17 @@ bool start(const std::string &plugin_root, const std::string &system_path,
 
 void stop() {
   g_started = false;
+  g_objects_tried = false;
+  for (auto &reader : g_readers) {
+    reader.join();
+  }
+  g_readers.clear();
+  {
+    std::lock_guard<std::mutex> lock(g_lines_mutex);
+    g_lines.clear();
+    g_reader_notes.clear();
+  }
+  g_snapped_for.clear();
   put_out();
   g_book.clear();
   g_plan = {};
@@ -244,6 +327,14 @@ void tick() {
   if (!g_started) {
     return;
   }
+  if (!g_objects_tried) {
+    g_objects_tried = true;
+    g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
+    g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
+    if (g_green == nullptr || g_red == nullptr) {
+      log("the light objects are missing from " + g_objects_dir + "; taxi routes are not lit");
+    }
+  }
   std::deque<Queued> inbox;
   {
     std::lock_guard<std::mutex> lock(g_inbox_mutex);
@@ -256,16 +347,22 @@ void tick() {
       queued.route.points.clear();
     }
     if (g_book.apply(queued.route)) {
-      put_out();
-      g_along = 0.0;
-      g_last_placed = -1.0;
-      g_plan = g_book.current() ? taxi::plan_lights(g_book.current()->points) : taxi::LightPlan{};
-      if (g_book.current()) {
-        log("lit " + g_book.current()->route_id + " at " + g_book.current()->airport + ", " +
-            std::to_string(g_plan.lights.size()) + " lights over " +
-            std::to_string(static_cast<int>(g_plan.length_m)) + " m");
-      }
+      plan_current();
     }
+  }
+  {
+    std::vector<std::string> notes;
+    {
+      std::lock_guard<std::mutex> lock(g_lines_mutex);
+      notes.swap(g_reader_notes);
+    }
+    for (const auto &note : notes) {
+      log(note);
+    }
+  }
+  // The paint arrived for the route already lit: move it onto the paint.
+  if (g_book.current() && g_snapped_for.empty() && centerlines_for(g_book.current()->airport)) {
+    plan_current();
   }
   if (g_plan.path.empty()) {
     return;

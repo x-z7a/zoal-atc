@@ -68,6 +68,7 @@ add_library(zoal_atc_core STATIC
     src/traffic/ground_fit.cpp
     src/traffic/config_slew.cpp
     src/taxi/taxi_route.cpp
+    src/taxi/centerlines.cpp
     src/taxi/lead_on_lights.cpp
     src/taxi/scenery_match.cpp
     src/models/sha256.cpp
@@ -428,6 +429,7 @@ if(ZOAL_ATC_BUILD_TESTS)
     zoal_atc_add_test(zoal_atc_ground_fit_tests tests/ground_fit_test.cpp)
     zoal_atc_add_test(zoal_atc_track_smoother_monotone_tests tests/track_smoother_monotone_test.cpp)
     zoal_atc_add_test(zoal_atc_taxi_route_tests tests/taxi_route_test.cpp)
+    zoal_atc_add_test(zoal_atc_centerlines_tests tests/centerlines_test.cpp)
     zoal_atc_add_test(zoal_atc_lead_on_lights_tests tests/lead_on_lights_test.cpp)
     zoal_atc_add_test(zoal_atc_scenery_match_tests tests/scenery_match_test.cpp)
     zoal_atc_add_test(zoal_atc_model_store_tests tests/model_store_test.cpp)
