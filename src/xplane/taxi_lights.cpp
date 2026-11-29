@@ -102,6 +102,9 @@ void place(XPLMInstanceRef instance, const taxi::Light &light) {
 }
 
 XPLMInstanceRef make(XPLMObjectRef object) {
+  if (object == nullptr) {
+    return nullptr;
+  }
   return XPLMCreateInstance(object, kInstanceDatarefs);
 }
 
@@ -179,18 +182,16 @@ int reload_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
   if (phase != xplm_CommandBegin || !g_started) {
     return 1;
   }
+  // X-Plane keeps a loaded object by its path, so the old one is let go
+  // first: loading before unloading hands back the same object.
   put_out();
-  XPLMObjectRef green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
-  XPLMObjectRef red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
-  if (green == nullptr || red == nullptr) {
-    if (green != nullptr) XPLMUnloadObject(green);
-    if (red != nullptr) XPLMUnloadObject(red);
-    log("reload failed: an object in " + g_objects_dir + " did not load; kept the old ones");
+  XPLMUnloadObject(g_green);
+  XPLMUnloadObject(g_red);
+  g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
+  g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
+  if (g_green == nullptr || g_red == nullptr) {
+    log("reload failed: an object in " + g_objects_dir + " did not load; nothing is drawn until it does");
   } else {
-    XPLMUnloadObject(g_green);
-    XPLMUnloadObject(g_red);
-    g_green = green;
-    g_red = red;
     log("reloaded the light objects from " + g_objects_dir);
   }
   g_last_placed = -1.0;
