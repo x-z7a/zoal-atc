@@ -98,9 +98,20 @@ search never crosses from one into the other.
   table's, not an object's), and intensities carry their unit, `cd`.
 - Lights alone have no geometry, so the objects set `ATTR_LOD 0 3000`
   rather than leave X-Plane to size the draw distance from nothing.
-- Two commands help look at the drawing: `zoal_atc/debug/taxi_lights_test`
-  toggles a test route laid ahead of the aircraft, and
-  `zoal_atc/debug/taxi_lights_reload` reads the objects from disk again.
+- The lights go on the paint, not on the console's line. The route follows
+  the airport's taxi network (1201/1202), which need not lie on the painted
+  centreline: at KORD the edge from the terminal stands runs 20 m north of
+  the lit centreline aircraft taxi on. The plugin reads the centrelines of
+  the apt.dat this sim draws the field from (`taxi/centerlines`: linear
+  features whose nodes carry centreline paint 1, 7, 10, 11, 51, 57, 60, 61
+  or the green centreline lights 101, 105, Béziers followed as curves), and
+  moves the route sideways onto the nearest one running its way, within
+  25 m and 30 degrees; where there is none, the route stays where it was.
+  Global Airports' apt.dat is 380 MB and takes about a second, so it is
+  read once per airport on a thread of its own: a route is lit on the
+  console's line and moved onto the paint when the read finishes. On the
+  KORD route of 28 November the aircraft's track was 0.1 to 0.5 m from the
+  moved line, where it had been 20 m.
 
 ## The pilot's setting
 

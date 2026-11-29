@@ -127,66 +127,65 @@ bool apt_dat_has_airport(const std::string &apt_text, const std::string &icao) {
   return false;
 }
 
-std::string scenery_for_airport(const std::string &xplane_root, const std::string &icao) {
+namespace {
+
+struct AirportSource {
+  std::string name;
+  std::filesystem::path apt_dat;
+};
+
+AirportSource source_for_airport(const std::string &xplane_root, const std::string &icao) {
+  const std::filesystem::path root(xplane_root);
+  const AirportSource global{kGlobalAirports,
+                             root / "Global Scenery" / "Global Airports" / "Earth nav data" / "apt.dat"};
   try {
-    // Read the scenery_packs.ini file
-    std::filesystem::path ini_path =
-        std::filesystem::path(xplane_root) / "Custom Scenery" / "scenery_packs.ini";
-
-    std::ifstream ini_file(ini_path, std::ios::binary);
+    std::ifstream ini_file(root / "Custom Scenery" / "scenery_packs.ini", std::ios::binary);
     if (!ini_file) {
-      return kGlobalAirports;
+      return global;
     }
-
     std::string ini_text((std::istreambuf_iterator<char>(ini_file)),
                          std::istreambuf_iterator<char>());
-    ini_file.close();
-
-    // Get the scenery pack order
-    auto packs = scenery_pack_order(ini_text);
-
-    for (const auto &entry : packs) {
+    for (const auto &entry : scenery_pack_order(ini_text)) {
       if (entry == kGlobalAirports) {
-        return kGlobalAirports;
+        return global;
       }
-
-      // Construct the path
       std::filesystem::path pack_path(entry);
       if (pack_path.is_relative()) {
-        pack_path = std::filesystem::path(xplane_root) / pack_path;
+        pack_path = root / pack_path;
       }
-
-      // Try to read apt.dat
-      std::filesystem::path apt_path = pack_path / "Earth nav data" / "apt.dat";
+      const auto apt_path = pack_path / "Earth nav data" / "apt.dat";
       std::ifstream apt_file(apt_path, std::ios::binary);
       if (!apt_file) {
         continue;
       }
-
       std::string apt_text((std::istreambuf_iterator<char>(apt_file)),
                            std::istreambuf_iterator<char>());
-      apt_file.close();
-
       if (apt_dat_has_airport(apt_text, icao)) {
-        // Get the last non-empty component of entry
         std::string folder_name = entry;
-        // Remove trailing slashes (should already be done, but just in case)
         while (!folder_name.empty() && folder_name.back() == '/') {
           folder_name.pop_back();
         }
-        // Find the last component after the last '/'
-        size_t last_slash = folder_name.find_last_of('/');
+        const size_t last_slash = folder_name.find_last_of('/');
         if (last_slash != std::string::npos) {
           folder_name = folder_name.substr(last_slash + 1);
         }
-        return folder_name;
+        return {folder_name, apt_path};
       }
     }
-
-    return kGlobalAirports;
+    return global;
   } catch (...) {
-    return kGlobalAirports;
+    return global;
   }
+}
+
+} // namespace
+
+std::string scenery_for_airport(const std::string &xplane_root, const std::string &icao) {
+  return source_for_airport(xplane_root, icao).name;
+}
+
+std::string apt_dat_for_airport(const std::string &xplane_root, const std::string &icao) {
+  return source_for_airport(xplane_root, icao).apt_dat.string();
 }
 
 bool should_light(LightsMode mode, const std::string &route_scenery,

@@ -1,6 +1,8 @@
 #include "taxi_lights.hpp"
 
+#include "zoal_atc/taxi/centerlines.hpp"
 #include "zoal_atc/taxi/lead_on_lights.hpp"
+#include "zoal_atc/taxi/scenery_match.hpp"
 #include "zoal_atc/taxi/taxi_route.hpp"
 
 #include "XPLMDataAccess.h"
@@ -10,11 +12,13 @@
 #include "XPLMUtilities.h"
 
 #include <chrono>
-#include <cstdint>
-#include <cmath>
 #include <deque>
+#include <fstream>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <thread>
+#include <vector>
 
 namespace zoal_atc::xplane::taxi_lights {
 
@@ -164,95 +168,69 @@ void light(double now) {
   }
 }
 
-// The debug command: a route laid from where the aircraft stands, so the
-// drawing can be looked at without asking Ground for a taxi. It enters the
-// inbox like a console frame, under a station of its own, so a real route
-// still replaces it and toggling it off leaves a real route alone.
-constexpr const char *kTestCommand = "zoal_atc/debug/taxi_lights_test";
-constexpr const char *kTestStation = "zoal-atc-debug";
-XPLMCommandRef g_test_command = nullptr;
-// Reads the light objects from disk again, so an edited .obj can be looked at
-// without restarting the sim. Whatever is lit is put out and lit again from
-// the new objects on the next tick.
-constexpr const char *kReloadCommand = "zoal_atc/debug/taxi_lights_reload";
-XPLMCommandRef g_reload_command = nullptr;
 std::string g_objects_dir;
 bool g_objects_tried = false;
 
-int reload_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
-  if (phase != xplm_CommandBegin || !g_started) {
-    return 1;
+// The painted centrelines of each airport, read from the apt.dat this sim
+// draws it from. Global Airports' file is 380 MB and takes a second or more,
+// so it is read on a thread of its own, once per airport; a route is lit as
+// the console drew it and moved onto the paint when they arrive.
+std::mutex g_lines_mutex;
+std::map<std::string, std::shared_ptr<const taxi::Centerlines>> g_lines;
+std::vector<std::thread> g_readers;
+std::vector<std::string> g_reader_notes;
+// The airport the plan was snapped for; empty while it is the console's line.
+std::string g_snapped_for;
+
+std::shared_ptr<const taxi::Centerlines> centerlines_for(const std::string &icao) {
+  std::lock_guard<std::mutex> lock(g_lines_mutex);
+  auto found = g_lines.find(icao);
+  if (found != g_lines.end()) {
+    return found->second;
   }
-  // X-Plane keeps a loaded object by its path, so the old one is let go
-  // first: loading before unloading hands back the same object.
+  // Marked as asked for, so it is read once.
+  g_lines.emplace(icao, nullptr);
+  const std::string root = g_system_path;
+  g_readers.emplace_back([root, icao] {
+    const auto t0 = std::chrono::steady_clock::now();
+    const std::string path = taxi::apt_dat_for_airport(root, icao);
+    std::ifstream apt(path, std::ios::binary);
+    auto lines = std::make_shared<taxi::Centerlines>(taxi::parse_centerlines(apt, icao));
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::steady_clock::now() - t0)
+                        .count();
+    std::lock_guard<std::mutex> lock(g_lines_mutex);
+    // The SDK is the main thread's: the line is logged from there.
+    g_reader_notes.push_back("read " + std::to_string(lines->segments.size()) +
+                             " centreline pieces at " + icao + " from " + path + " in " +
+                             std::to_string(ms) + " ms");
+    g_lines[icao] = std::move(lines);
+  });
+  return nullptr;
+}
+
+// The plan for the route shown, on the paint when the paint is known.
+void plan_current() {
   put_out();
-  if (g_green != nullptr) XPLMUnloadObject(g_green);
-  if (g_red != nullptr) XPLMUnloadObject(g_red);
-  g_objects_tried = true;
-  g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
-  g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
-  if (g_green == nullptr || g_red == nullptr) {
-    log("reload failed: an object in " + g_objects_dir + " did not load; nothing is drawn until it does");
-  } else {
-    log("reloaded the light objects from " + g_objects_dir);
-  }
+  g_along = 0.0;
   g_last_placed = -1.0;
-  return 1;
-}
-XPLMDataRef g_heading = nullptr;
-bool g_test_on = false;
-std::uint64_t g_test_rev = 0;
-
-taxi::RoutePoint offset(double lat, double lon, double bearing_deg, double metres) {
-  const double r = 6371008.8;
-  const double b = bearing_deg * M_PI / 180.0;
-  taxi::RoutePoint p;
-  p.lat_deg = lat + (metres * std::cos(b) / r) * 180.0 / M_PI;
-  p.lon_deg = lon + (metres * std::sin(b) / (r * std::cos(lat * M_PI / 180.0))) * 180.0 / M_PI;
-  return p;
-}
-
-// 20 m behind the aircraft, 250 m along its heading, then a right turn and
-// 150 m more to a stop bar, so a straight, a curve and the bar all show.
-taxi::TaxiRoute test_route() {
-  const double lat = XPLMGetDatad(g_lat);
-  const double lon = XPLMGetDatad(g_lon);
-  const double hdg = g_heading != nullptr ? XPLMGetDataf(g_heading) : 0.0;
-  taxi::TaxiRoute route;
-  route.rev = ++g_test_rev;
-  route.station = kTestStation;
-  route.route_id = std::string(kTestStation) + ":" + std::to_string(g_test_rev);
-  route.airport = "TEST";
-  route.destination_runway = true;
-  route.destination = "TEST";
-  route.points.push_back(offset(lat, lon, hdg + 180.0, 20.0));
-  const auto turn = offset(lat, lon, hdg, 250.0);
-  route.points.push_back(turn);
-  route.points.push_back(offset(turn.lat_deg, turn.lon_deg, hdg + 45.0, 30.0));
-  auto end = offset(turn.lat_deg, turn.lon_deg, hdg + 90.0, 150.0);
-  end.hold_short = "TEST";
-  route.points.push_back(end);
-  return route;
-}
-
-int test_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
-  if (phase != xplm_CommandBegin || !g_started) {
-    return 1;
+  g_snapped_for.clear();
+  const auto &route = g_book.current();
+  if (!route) {
+    g_plan = {};
+    return;
   }
-  g_test_on = !g_test_on;
-  taxi::TaxiRoute route;
-  if (g_test_on) {
-    route = test_route();
-    log("debug route laid ahead of the aircraft (" + std::string(kTestCommand) + ")");
-  } else {
-    route.rev = ++g_test_rev;
-    route.station = kTestStation;
-    route.route_id = std::string(kTestStation) + ":off";
-    log("debug route put out");
+  auto points = route->points;
+  if (const auto lines = centerlines_for(route->airport)) {
+    points = taxi::snap_to_centerlines(points, *lines);
+    g_snapped_for = route->airport;
   }
-  std::lock_guard<std::mutex> lock(g_inbox_mutex);
-  g_inbox.push_back(Queued{std::move(route), true});
-  return 1;
+  g_plan = taxi::plan_lights(points);
+  log("lit " + route->route_id + " at " + route->airport + ", " +
+      std::to_string(g_plan.lights.size()) + " lights over " +
+      std::to_string(static_cast<int>(g_plan.length_m)) + " m" +
+      (g_snapped_for.empty() ? " (the console's line; the paint is still being read)"
+                             : " on the painted centreline"));
 }
 
 } // namespace
@@ -273,11 +251,6 @@ bool start(const std::string &plugin_root, const std::string &system_path,
   g_lat = XPLMFindDataRef("sim/flightmodel/position/latitude");
   g_lon = XPLMFindDataRef("sim/flightmodel/position/longitude");
   g_airport_lights = XPLMFindDataRef("sim/graphics/scenery/airport_light_level");
-  g_heading = XPLMFindDataRef("sim/flightmodel/position/psi");
-  g_test_command = XPLMCreateCommand(kTestCommand, "zoal-atc: toggle a test taxi route ahead of the aircraft");
-  XPLMRegisterCommandHandler(g_test_command, test_command, 1, nullptr);
-  g_reload_command = XPLMCreateCommand(kReloadCommand, "zoal-atc: reload the taxi light objects from disk");
-  XPLMRegisterCommandHandler(g_reload_command, reload_command, 1, nullptr);
   g_mode = mode;
   g_system_path = system_path;
   g_started = true;
@@ -288,15 +261,16 @@ bool start(const std::string &plugin_root, const std::string &system_path,
 void stop() {
   g_started = false;
   g_objects_tried = false;
-  if (g_test_command != nullptr) {
-    XPLMUnregisterCommandHandler(g_test_command, test_command, 1, nullptr);
-    g_test_command = nullptr;
+  for (auto &reader : g_readers) {
+    reader.join();
   }
-  if (g_reload_command != nullptr) {
-    XPLMUnregisterCommandHandler(g_reload_command, reload_command, 1, nullptr);
-    g_reload_command = nullptr;
+  g_readers.clear();
+  {
+    std::lock_guard<std::mutex> lock(g_lines_mutex);
+    g_lines.clear();
+    g_reader_notes.clear();
   }
-  g_test_on = false;
+  g_snapped_for.clear();
   put_out();
   g_book.clear();
   g_plan = {};
@@ -373,16 +347,22 @@ void tick() {
       queued.route.points.clear();
     }
     if (g_book.apply(queued.route)) {
-      put_out();
-      g_along = 0.0;
-      g_last_placed = -1.0;
-      g_plan = g_book.current() ? taxi::plan_lights(g_book.current()->points) : taxi::LightPlan{};
-      if (g_book.current()) {
-        log("lit " + g_book.current()->route_id + " at " + g_book.current()->airport + ", " +
-            std::to_string(g_plan.lights.size()) + " lights over " +
-            std::to_string(static_cast<int>(g_plan.length_m)) + " m");
-      }
+      plan_current();
     }
+  }
+  {
+    std::vector<std::string> notes;
+    {
+      std::lock_guard<std::mutex> lock(g_lines_mutex);
+      notes.swap(g_reader_notes);
+    }
+    for (const auto &note : notes) {
+      log(note);
+    }
+  }
+  // The paint arrived for the route already lit: move it onto the paint.
+  if (g_book.current() && g_snapped_for.empty() && centerlines_for(g_book.current()->airport)) {
+    plan_current();
   }
   if (g_plan.path.empty()) {
     return;

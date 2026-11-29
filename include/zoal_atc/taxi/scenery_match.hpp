@@ -42,6 +42,11 @@ bool apt_dat_has_airport(const std::string &apt_text, const std::string &icao);
 // unreadable file is a pack without the airport.
 std::string scenery_for_airport(const std::string &xplane_root, const std::string &icao);
 
+// The apt.dat X-Plane draws icao from, found as scenery_for_airport finds the
+// pack: that pack's "Earth nav data/apt.dat", or Global Airports' under
+// <xplane_root>/Global Scenery.
+std::string apt_dat_for_airport(const std::string &xplane_root, const std::string &icao);
+
 // Off: never. Always: always. MatchingScenery: only when route_scenery is
 // not empty and equals own_scenery exactly.
 bool should_light(LightsMode mode, const std::string &route_scenery,
