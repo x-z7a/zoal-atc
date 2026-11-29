@@ -177,6 +177,7 @@ XPLMCommandRef g_test_command = nullptr;
 constexpr const char *kReloadCommand = "zoal_atc/debug/taxi_lights_reload";
 XPLMCommandRef g_reload_command = nullptr;
 std::string g_objects_dir;
+bool g_objects_tried = false;
 
 int reload_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
   if (phase != xplm_CommandBegin || !g_started) {
@@ -185,8 +186,9 @@ int reload_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
   // X-Plane keeps a loaded object by its path, so the old one is let go
   // first: loading before unloading hands back the same object.
   put_out();
-  XPLMUnloadObject(g_green);
-  XPLMUnloadObject(g_red);
+  if (g_green != nullptr) XPLMUnloadObject(g_green);
+  if (g_red != nullptr) XPLMUnloadObject(g_red);
+  g_objects_tried = true;
   g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
   g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
   if (g_green == nullptr || g_red == nullptr) {
@@ -263,13 +265,10 @@ bool start(const std::string &plugin_root, const std::string &system_path,
   }
   const std::string objects = plugin_root + "/objects/";
   g_objects_dir = objects;
-  g_green = XPLMLoadObject((objects + "taxi_lead_on_green.obj").c_str());
-  g_red = XPLMLoadObject((objects + "taxi_stop_bar.obj").c_str());
-  if (g_green == nullptr || g_red == nullptr) {
-    log("the light objects are missing from " + objects + "; taxi routes are not lit");
-    stop();
-    return false;
-  }
+  // The objects are loaded on the first tick, not here: at plugin start
+  // X-Plane has not read its light definitions yet, and refuses every
+  // parameterised light ("illegal param light spot_params_bb_day_pm"), so
+  // the day lamps and spills never existed. Named lights load either way.
   g_probe = XPLMCreateProbe(xplm_ProbeY);
   g_lat = XPLMFindDataRef("sim/flightmodel/position/latitude");
   g_lon = XPLMFindDataRef("sim/flightmodel/position/longitude");
@@ -288,6 +287,7 @@ bool start(const std::string &plugin_root, const std::string &system_path,
 
 void stop() {
   g_started = false;
+  g_objects_tried = false;
   if (g_test_command != nullptr) {
     XPLMUnregisterCommandHandler(g_test_command, test_command, 1, nullptr);
     g_test_command = nullptr;
@@ -352,6 +352,14 @@ bool offer_frame(const std::string &payload) {
 void tick() {
   if (!g_started) {
     return;
+  }
+  if (!g_objects_tried) {
+    g_objects_tried = true;
+    g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
+    g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
+    if (g_green == nullptr || g_red == nullptr) {
+      log("the light objects are missing from " + g_objects_dir + "; taxi routes are not lit");
+    }
   }
   std::deque<Queued> inbox;
   {

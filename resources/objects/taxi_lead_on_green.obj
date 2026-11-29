@@ -2,29 +2,35 @@ I
 800
 OBJ
 
-# A green taxiway centreline light, seen by the aircraft following the route.
+# A green lead-on light built the way X-Plane's police car builds its blue
+# lamps (default scenery/1000 roads/objects/cars_EU/dynamic/police_1.obj): a
+# daylight billboard for the lamp you see, and a daylight spill that throws
+# its colour on the pavement round it. Colours at most 1, or X-Plane refuses
+# the light.
 #
-# Two lights in one, because X-Plane has none that serves both. At night it is
-# X-Plane's own taxi_g, the light airport scenery uses; but that is an airport
-# light, and X-Plane switches airport lights off by day (x-z7a/atc#1185). By
-# day it is spot_params_bb_day_pm, X-Plane's parameterised billboard that is
-# drawn in daylight, in taxi_g's green. A billboard keeps a size on screen at
-# any distance, so the whole lit stretch shows rather than the one or two
-# lenses close enough to be more than a pixel; and it is a glow, not a tile.
-#
-# Which one shows is zoal_atc/taxi_lights/daylight, set per instance by the
-# plugin to one less the sim's airport light level: the day light above one
-# half, taxi_g below it.
+# zoal_atc/taxi_lights/daylight, set per instance by the plugin to one less
+# the sim's airport light level, picks the set: by day a lamp bright enough
+# to see in sunlight, by night X-Plane's own taxi_g with a gentle lamp and
+# spill, a little brighter than the airport's centreline so the route shows.
 
 POINT_COUNTS 0 0 0 0
 
+# Drawn to 3 km: with no LOD of its own X-Plane sizes the draw distance by the
+# geometry, and lights alone have none, so only the nearest showed.
+ATTR_LOD 0 3000
+
+# Day.
+ANIM_begin
+ANIM_hide 0 0.4999 zoal_atc/taxi_lights/daylight
+LIGHT_PARAM spot_params_bb_day_pm 0 0.15 0 0.0 1.0 0.26 10000cd 0 0 0 1
+LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 2000cd 0 0 0 1
+ANIM_end
+
+# Night.
 ANIM_begin
 ANIM_hide 0.5 1 zoal_atc/taxi_lights/daylight
 LIGHT_NAMED taxi_g 0 0.08 0
 LIGHT_NAMED taxi_g_halo 0 0.05 0
-ANIM_end
-
-ANIM_begin
-ANIM_hide 0 0.4999 zoal_atc/taxi_lights/daylight
-LIGHT_PARAM spot_params_bb_day_pm 0 0.10 0 0.0 1.0 0.26 3000cd 0 1 0 1 0
+LIGHT_PARAM spot_params_bb_day_pm 0 0.15 0 0.0 1.0 0.26 400cd 0 0 0 1
+LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 150cd 0 0 0 1
 ANIM_end
