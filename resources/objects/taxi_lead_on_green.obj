@@ -26,5 +26,5 @@ ANIM_end
 
 ANIM_begin
 ANIM_hide 0 0.4999 zoal_atc/taxi_lights/daylight
-LIGHT_PARAM spot_params_bb_day_pm 0 0.10 0 0.0 1.36 0.35 3000cd 0 0 0 1
+LIGHT_PARAM spot_params_bb_day_pm 0 0.10 0 0.0 1.0 0.26 3000cd 0 0 0 1
 ANIM_end
