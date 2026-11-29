@@ -79,20 +79,28 @@ search never crosses from one into the other.
   light, the centreline light airport scenery uses, and the stop bar is a
   row of six `taxi_r` 3 m apart. Those are airport lights, which X-Plane
   switches off by day, so by day the route showed nothing at all
-  (x-z7a/atc#1185). By day each is `spot_params_bb_day_pm` instead, X-Plane's
-  parameterised billboard that is drawn in daylight, at 3,000 cd in the same
-  green or red. Its colour is a parameter, and X-Plane refuses a parameter
-  colour above 1 ("illegal param light spot_params_bb_day_pm" in Log.txt,
-  and the light is never drawn), so the green is taxi_g's scaled to
-  `0.0 1.0 0.26` and the red taxi_r's to `1.0 0.023 0.009`; the light table
-  may write `1.36`, an object may not. The intensity carries its unit,
-  `3000cd`, as every use in Laminar's own scenery writes it. It replaced a 50 cm lit lens on the pavement, which from the
-  cockpit was a green tile close up and less than a pixel a few lights on, so
-  a pilot saw two lights of thirty: a billboard keeps a size on screen at any
-  distance. The object dataref `zoal_atc/taxi_lights/daylight`, which the
-  plugin sets to one less `sim/graphics/scenery/airport_light_level`
-  whenever it places a light, chooses between them: the day light above one
-  half, the airport light below it.
+  (x-z7a/atc#1185).
+- Each lamp is built the way X-Plane's police car builds its blue ones
+  (`default scenery/1000 roads/objects/cars_EU/dynamic/police_1.obj`): a
+  `spot_params_bb_day_pm` billboard, the lamp you see from any angle, and a
+  `spot_params_sp_day_pm` spill that throws its colour on the pavement. By
+  day they are 10,000 cd and 2,000 cd; by night `taxi_g`/`taxi_r` with a
+  gentle 400 cd lamp and 150 cd spill, a little brighter than the airport's
+  own centreline so the route shows. The object dataref
+  `zoal_atc/taxi_lights/daylight`, which the plugin sets to one less
+  `sim/graphics/scenery/airport_light_level` whenever it places a light,
+  picks the set: day above one half.
+- The objects are loaded on the plugin's first flight-loop tick, never at
+  plugin start. At start X-Plane has not read its light definitions, and
+  refuses every parameterised light ("illegal param light
+  spot_params_bb_day_pm" in Log.txt); the day lamps of #73 never existed for
+  that reason. Parameter colours are at most 1 (taxi_g's `1.36` is the light
+  table's, not an object's), and intensities carry their unit, `cd`.
+- Lights alone have no geometry, so the objects set `ATTR_LOD 0 3000`
+  rather than leave X-Plane to size the draw distance from nothing.
+- Two commands help look at the drawing: `zoal_atc/debug/taxi_lights_test`
+  toggles a test route laid ahead of the aircraft, and
+  `zoal_atc/debug/taxi_lights_reload` reads the objects from disk again.
 
 ## The pilot's setting
 
