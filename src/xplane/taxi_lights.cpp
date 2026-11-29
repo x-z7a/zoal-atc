@@ -10,6 +10,8 @@
 #include "XPLMUtilities.h"
 
 #include <chrono>
+#include <cstdint>
+#include <cmath>
 #include <deque>
 #include <map>
 #include <mutex>
@@ -159,6 +161,69 @@ void light(double now) {
   }
 }
 
+// The debug command: a route laid from where the aircraft stands, so the
+// drawing can be looked at without asking Ground for a taxi. It enters the
+// inbox like a console frame, under a station of its own, so a real route
+// still replaces it and toggling it off leaves a real route alone.
+constexpr const char *kTestCommand = "zoal_atc/debug/taxi_lights_test";
+constexpr const char *kTestStation = "zoal-atc-debug";
+XPLMCommandRef g_test_command = nullptr;
+XPLMDataRef g_heading = nullptr;
+bool g_test_on = false;
+std::uint64_t g_test_rev = 0;
+
+taxi::RoutePoint offset(double lat, double lon, double bearing_deg, double metres) {
+  const double r = 6371008.8;
+  const double b = bearing_deg * M_PI / 180.0;
+  taxi::RoutePoint p;
+  p.lat_deg = lat + (metres * std::cos(b) / r) * 180.0 / M_PI;
+  p.lon_deg = lon + (metres * std::sin(b) / (r * std::cos(lat * M_PI / 180.0))) * 180.0 / M_PI;
+  return p;
+}
+
+// 20 m behind the aircraft, 250 m along its heading, then a right turn and
+// 150 m more to a stop bar, so a straight, a curve and the bar all show.
+taxi::TaxiRoute test_route() {
+  const double lat = XPLMGetDatad(g_lat);
+  const double lon = XPLMGetDatad(g_lon);
+  const double hdg = g_heading != nullptr ? XPLMGetDataf(g_heading) : 0.0;
+  taxi::TaxiRoute route;
+  route.rev = ++g_test_rev;
+  route.station = kTestStation;
+  route.route_id = std::string(kTestStation) + ":" + std::to_string(g_test_rev);
+  route.airport = "TEST";
+  route.destination_runway = true;
+  route.destination = "TEST";
+  route.points.push_back(offset(lat, lon, hdg + 180.0, 20.0));
+  const auto turn = offset(lat, lon, hdg, 250.0);
+  route.points.push_back(turn);
+  route.points.push_back(offset(turn.lat_deg, turn.lon_deg, hdg + 45.0, 30.0));
+  auto end = offset(turn.lat_deg, turn.lon_deg, hdg + 90.0, 150.0);
+  end.hold_short = "TEST";
+  route.points.push_back(end);
+  return route;
+}
+
+int test_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
+  if (phase != xplm_CommandBegin || !g_started) {
+    return 1;
+  }
+  g_test_on = !g_test_on;
+  taxi::TaxiRoute route;
+  if (g_test_on) {
+    route = test_route();
+    log("debug route laid ahead of the aircraft (" + std::string(kTestCommand) + ")");
+  } else {
+    route.rev = ++g_test_rev;
+    route.station = kTestStation;
+    route.route_id = std::string(kTestStation) + ":off";
+    log("debug route put out");
+  }
+  std::lock_guard<std::mutex> lock(g_inbox_mutex);
+  g_inbox.push_back(Queued{std::move(route), true});
+  return 1;
+}
+
 } // namespace
 
 bool start(const std::string &plugin_root, const std::string &system_path,
@@ -179,6 +244,9 @@ bool start(const std::string &plugin_root, const std::string &system_path,
   g_lat = XPLMFindDataRef("sim/flightmodel/position/latitude");
   g_lon = XPLMFindDataRef("sim/flightmodel/position/longitude");
   g_airport_lights = XPLMFindDataRef("sim/graphics/scenery/airport_light_level");
+  g_heading = XPLMFindDataRef("sim/flightmodel/position/psi");
+  g_test_command = XPLMCreateCommand(kTestCommand, "zoal-atc: toggle a test taxi route ahead of the aircraft");
+  XPLMRegisterCommandHandler(g_test_command, test_command, 1, nullptr);
   g_mode = mode;
   g_system_path = system_path;
   g_started = true;
@@ -188,6 +256,11 @@ bool start(const std::string &plugin_root, const std::string &system_path,
 
 void stop() {
   g_started = false;
+  if (g_test_command != nullptr) {
+    XPLMUnregisterCommandHandler(g_test_command, test_command, 1, nullptr);
+    g_test_command = nullptr;
+  }
+  g_test_on = false;
   put_out();
   g_book.clear();
   g_plan = {};
