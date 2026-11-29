@@ -168,6 +168,34 @@ void light(double now) {
 constexpr const char *kTestCommand = "zoal_atc/debug/taxi_lights_test";
 constexpr const char *kTestStation = "zoal-atc-debug";
 XPLMCommandRef g_test_command = nullptr;
+// Reads the light objects from disk again, so an edited .obj can be looked at
+// without restarting the sim. Whatever is lit is put out and lit again from
+// the new objects on the next tick.
+constexpr const char *kReloadCommand = "zoal_atc/debug/taxi_lights_reload";
+XPLMCommandRef g_reload_command = nullptr;
+std::string g_objects_dir;
+
+int reload_command(XPLMCommandRef, XPLMCommandPhase phase, void *) {
+  if (phase != xplm_CommandBegin || !g_started) {
+    return 1;
+  }
+  put_out();
+  XPLMObjectRef green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
+  XPLMObjectRef red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
+  if (green == nullptr || red == nullptr) {
+    if (green != nullptr) XPLMUnloadObject(green);
+    if (red != nullptr) XPLMUnloadObject(red);
+    log("reload failed: an object in " + g_objects_dir + " did not load; kept the old ones");
+  } else {
+    XPLMUnloadObject(g_green);
+    XPLMUnloadObject(g_red);
+    g_green = green;
+    g_red = red;
+    log("reloaded the light objects from " + g_objects_dir);
+  }
+  g_last_placed = -1.0;
+  return 1;
+}
 XPLMDataRef g_heading = nullptr;
 bool g_test_on = false;
 std::uint64_t g_test_rev = 0;
@@ -233,6 +261,7 @@ bool start(const std::string &plugin_root, const std::string &system_path,
     return false;
   }
   const std::string objects = plugin_root + "/objects/";
+  g_objects_dir = objects;
   g_green = XPLMLoadObject((objects + "taxi_lead_on_green.obj").c_str());
   g_red = XPLMLoadObject((objects + "taxi_stop_bar.obj").c_str());
   if (g_green == nullptr || g_red == nullptr) {
@@ -247,6 +276,8 @@ bool start(const std::string &plugin_root, const std::string &system_path,
   g_heading = XPLMFindDataRef("sim/flightmodel/position/psi");
   g_test_command = XPLMCreateCommand(kTestCommand, "zoal-atc: toggle a test taxi route ahead of the aircraft");
   XPLMRegisterCommandHandler(g_test_command, test_command, 1, nullptr);
+  g_reload_command = XPLMCreateCommand(kReloadCommand, "zoal-atc: reload the taxi light objects from disk");
+  XPLMRegisterCommandHandler(g_reload_command, reload_command, 1, nullptr);
   g_mode = mode;
   g_system_path = system_path;
   g_started = true;
@@ -259,6 +290,10 @@ void stop() {
   if (g_test_command != nullptr) {
     XPLMUnregisterCommandHandler(g_test_command, test_command, 1, nullptr);
     g_test_command = nullptr;
+  }
+  if (g_reload_command != nullptr) {
+    XPLMUnregisterCommandHandler(g_reload_command, reload_command, 1, nullptr);
+    g_reload_command = nullptr;
   }
   g_test_on = false;
   put_out();
