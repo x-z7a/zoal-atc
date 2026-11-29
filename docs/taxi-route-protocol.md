@@ -81,7 +81,9 @@ search never crosses from one into the other.
   switches off by day, so by day the route showed nothing at all
   (x-z7a/atc#1185). By day each is `spot_params_bb_day_pm` instead, X-Plane's
   parameterised billboard that is drawn in daylight, at 3,000 cd in the same
-  green or red. It replaced a 50 cm lit lens on the pavement, which from the
+  green or red. The intensity is written `3000cd`, with its unit, as every
+  use in Laminar's own scenery writes it; written bare, the route showed
+  nothing by day at KORD. It replaced a 50 cm lit lens on the pavement, which from the
   cockpit was a green tile close up and less than a pixel a few lights on, so
   a pilot saw two lights of thirty: a billboard keeps a size on screen at any
   distance. The object dataref `zoal_atc/taxi_lights/daylight`, which the
