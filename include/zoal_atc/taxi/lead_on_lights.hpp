@@ -5,6 +5,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <vector>
 
 // Where the lights of a taxi route go, and which of them to light.
@@ -70,6 +71,25 @@ std::vector<std::size_t> lights_ahead(const LightPlan &plan, double along_m, dou
 // Whether the stop bar is within reach: there is one and its along_m is at
 // most along + ahead_m.
 bool stop_bar_ahead(const LightPlan &plan, double along_m, double ahead_m);
+
+// The pulse that runs away from the aircraft along the lit lights, so the
+// route can be told from the airport's own centreline lights, which never
+// move. It steps one light at a time from the nearest lit light to the
+// farthest, then waits kPulseGapSteps steps and starts again.
+inline constexpr double kDefaultPulseRate = 2.0; // lights a second
+inline constexpr double kMinPulseRate = 0.5;
+inline constexpr double kMaxPulseRate = 10.0;
+inline constexpr std::size_t kPulseGapSteps = 2;
+
+// Which of the `lit` lights ahead the pulse is on at time_s, by rank (0 the
+// nearest the aircraft), or nullopt between waves, with no lights, or with
+// the pulse off (rate not above zero).
+std::optional<std::size_t> pulse_rank(std::size_t lit, double time_s, double lights_per_s);
+
+// The pilot's taxi_lights_pulse: lights a second, clamped to
+// [kMinPulseRate, kMaxPulseRate]; "off" or 0 is 0 (no pulse); empty or
+// unreadable is kDefaultPulseRate.
+double parse_pulse_rate(const std::string &text);
 
 } // namespace zoal_atc::taxi
 

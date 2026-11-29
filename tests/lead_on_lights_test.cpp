@@ -107,6 +107,28 @@ void one_point_is_nothing() {
   require(!along_route(plan, kLat0, kLon0, 0.0).has_value(), "nowhere on nothing");
 }
 
+void the_pulse_runs_away_from_the_aircraft() {
+  // Two lights a second over four lights: ranks 0..3, then two steps dark.
+  require(pulse_rank(4, 0.0, 2.0) == std::optional<std::size_t>(0), "starts nearest");
+  require(pulse_rank(4, 0.6, 2.0) == std::optional<std::size_t>(1), "second light");
+  require(pulse_rank(4, 1.9, 2.0) == std::optional<std::size_t>(3), "farthest");
+  require(!pulse_rank(4, 2.2, 2.0), "between waves");
+  require(!pulse_rank(4, 2.9, 2.0), "still between waves");
+  require(pulse_rank(4, 3.0, 2.0) == std::optional<std::size_t>(0), "next wave");
+  require(!pulse_rank(0, 1.0, 2.0), "nothing lit");
+  require(!pulse_rank(4, 1.0, 0.0), "pulse off");
+}
+
+void the_pulse_rate_is_the_pilots() {
+  near(parse_pulse_rate(""), kDefaultPulseRate, 1e-9, "default");
+  near(parse_pulse_rate(" 1.5 "), 1.5, 1e-9, "as given");
+  near(parse_pulse_rate("Off"), 0.0, 1e-9, "off");
+  near(parse_pulse_rate("0"), 0.0, 1e-9, "zero is off");
+  near(parse_pulse_rate("0.1"), kMinPulseRate, 1e-9, "clamped up");
+  near(parse_pulse_rate("50"), kMaxPulseRate, 1e-9, "clamped down");
+  near(parse_pulse_rate("fast"), kDefaultPulseRate, 1e-9, "unreadable");
+}
+
 } // namespace
 
 int main() {
@@ -117,6 +139,8 @@ int main() {
   the_aircraft_is_placed_along_the_route();
   only_the_stretch_ahead_is_lit();
   one_point_is_nothing();
+  the_pulse_runs_away_from_the_aircraft();
+  the_pulse_rate_is_the_pilots();
   std::cout << "lead_on_lights tests passed\n";
   return 0;
 }

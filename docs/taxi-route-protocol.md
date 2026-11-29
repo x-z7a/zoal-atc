@@ -90,6 +90,13 @@ search never crosses from one into the other.
   `zoal_atc/taxi_lights/daylight`, which the plugin sets to one less
   `sim/graphics/scenery/airport_light_level` whenever it places a light,
   picks the set: day above one half.
+- At a lit field our greens sit on the airport's own centreline lights, so
+  a pulse runs along them: one green at a time, from the nearest lit light
+  to the farthest, then a two-step pause and again. The object dataref
+  `zoal_atc/taxi_lights/pulse`, 1 on that green and set every frame, shows a
+  brighter lamp over the steady one (40,000 cd by day, 3,000 cd by night).
+  The airport's lights never move, so the moving one is ours. The stop bar
+  stays steady. The plugin never touches the airport's own lights.
 - The objects are loaded on the plugin's first flight-loop tick, never at
   plugin start. At start X-Plane has not read its light definitions, and
   refuses every parameterised light ("illegal param light
@@ -125,3 +132,7 @@ search never crosses from one into the other.
 
 A console reading other scenery than the pilot's has other pavement, and
 `always` can put lights on the grass. That is the pilot's call.
+
+`taxi_lights_pulse` in `zoal_atc.cfg` is how fast the pulse runs, in
+lights a second: `2` by default, anything from `0.5` to `10`, or `off` (or
+`0`) for steady greens.

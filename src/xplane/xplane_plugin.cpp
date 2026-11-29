@@ -23,6 +23,7 @@
 #include "hud_window.hpp"
 #include "panel_window.hpp"
 #include "taxi_lights.hpp"
+#include "zoal_atc/taxi/lead_on_lights.hpp"
 #include "zoal_atc/taxi/taxi_route.hpp"
 #include "traffic_layer.hpp"
 
@@ -2551,11 +2552,15 @@ PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
     // aircraft. taxi_lights in zoal_atc.cfg is the pilot's: always (the
     // default, whatever scenery the console drew the route from), matching
     // (only when this sim draws the field from the same scenery), or off.
+    // taxi_lights_pulse is how fast the pulse runs along them, in lights a
+    // second, or off.
+    const std::string taxi_config = read_file(g_config_path).value_or(std::string());
     if (zoal_atc::xplane::taxi_lights::start(
             zoal_atc::gui::plugin_root_from_binary_path(binary), std::string(system_path),
             zoal_atc::taxi::parse_lights_mode(
-                config_value(read_file(g_config_path).value_or(std::string()), "taxi_lights")
-                    .value_or(std::string())))) {
+                config_value(taxi_config, "taxi_lights").value_or(std::string())),
+            zoal_atc::taxi::parse_pulse_rate(
+                config_value(taxi_config, "taxi_lights_pulse").value_or(std::string())))) {
       endpoint.capabilities.push_back(zoal_atc::taxi::kTaxiRouteCapability);
     }
 

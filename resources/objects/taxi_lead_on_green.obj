@@ -12,6 +12,10 @@ OBJ
 # the sim's airport light level, picks the set: by day a lamp bright enough
 # to see in sunlight, by night X-Plane's own taxi_g with a gentle lamp and
 # spill, a little brighter than the airport's centreline so the route shows.
+#
+# zoal_atc/taxi_lights/pulse is 1 on the one green the running pulse is on:
+# a brighter lamp over the steady one, stepping away from the aircraft, so
+# the route can be told from the airport's own centreline lights.
 
 POINT_COUNTS 0 0 0 0
 
@@ -24,6 +28,11 @@ ANIM_begin
 ANIM_hide 0 0.4999 zoal_atc/taxi_lights/daylight
 LIGHT_PARAM spot_params_bb_day_pm 0 0.15 0 0.0 1.0 0.26 10000cd 0 0 0 1
 LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 2000cd 0 0 0 1
+ANIM_begin
+ANIM_hide 0 0.4999 zoal_atc/taxi_lights/pulse
+LIGHT_PARAM spot_params_bb_day_pm 0 0.20 0 0.0 1.0 0.26 40000cd 0 0 0 1
+LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 6000cd 0 0 0 1
+ANIM_end
 ANIM_end
 
 # Night.
@@ -33,4 +42,9 @@ LIGHT_NAMED taxi_g 0 0.08 0
 LIGHT_NAMED taxi_g_halo 0 0.05 0
 LIGHT_PARAM spot_params_bb_day_pm 0 0.15 0 0.0 1.0 0.26 400cd 0 0 0 1
 LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 150cd 0 0 0 1
+ANIM_begin
+ANIM_hide 0 0.4999 zoal_atc/taxi_lights/pulse
+LIGHT_PARAM spot_params_bb_day_pm 0 0.20 0 0.0 1.0 0.26 3000cd 0 0 0 1
+LIGHT_PARAM spot_params_sp_day_pm 0 0.30 0 0.0 1.0 0.26 1 600cd 0 0 0 1
+ANIM_end
 ANIM_end

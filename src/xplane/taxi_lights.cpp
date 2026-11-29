@@ -42,6 +42,8 @@ std::deque<Queued> g_inbox;
 
 bool g_started = false;
 taxi::LightsMode g_mode = taxi::LightsMode::Always;
+// taxi_lights_pulse: lights a second the pulse steps; 0 for steady lights.
+double g_pulse_rate = taxi::kDefaultPulseRate;
 std::string g_system_path;
 // Reader thread only: the scenery this sim draws each airport from.
 std::map<std::string, std::string> g_own_scenery;
@@ -58,7 +60,15 @@ taxi::LightPlan g_plan;
 double g_along = 0.0;
 double g_last_tick = -1.0;
 double g_last_placed = -1.0;
-std::map<std::size_t, XPLMInstanceRef> g_lit;
+// A lit green, with where it was put, so its data can be set again each frame
+// without probing the terrain.
+struct Lamp {
+  XPLMInstanceRef instance = nullptr;
+  XPLMDrawInfo_t where{};
+  float daylight = 1.0f;
+  float pulse = 0.0f;
+};
+std::map<std::size_t, Lamp> g_lit;
 XPLMInstanceRef g_stop_bar = nullptr;
 
 void log(const std::string &line) {
@@ -69,11 +79,13 @@ double now_s() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-// The one dataref the light objects read, fed per instance: how much of the
-// lens's own glow shows. X-Plane's taxi_g and taxi_r are airport lights, off
-// by day, so by day the lens is the light and at night the sprite is
-// (x-z7a/atc#1185).
-const char *kInstanceDatarefs[] = {"zoal_atc/taxi_lights/daylight", nullptr};
+// The datarefs the light objects read, fed per instance. daylight picks the
+// day or the night lamp: X-Plane's taxi_g and taxi_r are airport lights, off
+// by day (x-z7a/atc#1185). pulse is 1 on the one green the running pulse is
+// on, which shows a brighter lamp, so the route can be told from the
+// airport's own centreline lights.
+const char *kInstanceDatarefs[] = {"zoal_atc/taxi_lights/daylight",
+                                   "zoal_atc/taxi_lights/pulse", nullptr};
 
 float daylight() {
   if (g_airport_lights == nullptr) {
@@ -83,7 +95,7 @@ float daylight() {
   return night <= 0.0f ? 1.0f : (night >= 1.0f ? 0.0f : 1.0f - night);
 }
 
-void place(XPLMInstanceRef instance, const taxi::Light &light) {
+XPLMDrawInfo_t where_on_ground(const taxi::Light &light) {
   double x = 0.0, y = 0.0, z = 0.0;
   XPLMWorldToLocal(light.lat_deg, light.lon_deg, 0.0, &x, &y, &z);
   XPLMProbeInfo_t info{};
@@ -101,8 +113,24 @@ void place(XPLMInstanceRef instance, const taxi::Light &light) {
   where.y = static_cast<float>(y);
   where.z = static_cast<float>(z);
   where.heading = static_cast<float>(light.heading_deg);
-  const float data[] = {daylight()};
-  XPLMInstanceSetPosition(instance, &where, data);
+  return where;
+}
+
+void show(Lamp &lamp) {
+  const float data[] = {lamp.daylight, lamp.pulse};
+  XPLMInstanceSetPosition(lamp.instance, &lamp.where, data);
+}
+
+void place(Lamp &lamp, const taxi::Light &light) {
+  lamp.where = where_on_ground(light);
+  lamp.daylight = daylight();
+  show(lamp);
+}
+
+// The stop bar never pulses.
+void place(XPLMInstanceRef instance, const taxi::Light &light) {
+  Lamp lamp{instance};
+  place(lamp, light);
 }
 
 XPLMInstanceRef make(XPLMObjectRef object) {
@@ -113,8 +141,8 @@ XPLMInstanceRef make(XPLMObjectRef object) {
 }
 
 void put_out() {
-  for (auto &[index, instance] : g_lit) {
-    XPLMDestroyInstance(instance);
+  for (auto &[index, lamp] : g_lit) {
+    XPLMDestroyInstance(lamp.instance);
   }
   g_lit.clear();
   if (g_stop_bar != nullptr) {
@@ -126,28 +154,28 @@ void put_out() {
 void light(double now) {
   const auto ahead = taxi::lights_ahead(g_plan, g_along, kLitAheadM);
   const bool replace = g_last_placed < 0.0 || now - g_last_placed >= kReplaceS;
-  std::map<std::size_t, XPLMInstanceRef> lit;
+  std::map<std::size_t, Lamp> lit;
   for (const auto index : ahead) {
     auto found = g_lit.find(index);
-    XPLMInstanceRef instance = nullptr;
+    Lamp lamp;
     if (found != g_lit.end()) {
-      instance = found->second;
+      lamp = found->second;
       g_lit.erase(found);
       if (replace) {
-        place(instance, g_plan.lights[index]);
+        place(lamp, g_plan.lights[index]);
       }
     } else {
-      instance = make(g_green);
-      if (instance == nullptr) {
+      lamp.instance = make(g_green);
+      if (lamp.instance == nullptr) {
         continue;
       }
-      place(instance, g_plan.lights[index]);
+      place(lamp, g_plan.lights[index]);
     }
-    lit.emplace(index, instance);
+    lit.emplace(index, lamp);
   }
   // Behind the aircraft now, or beyond the lit stretch.
-  for (auto &[index, instance] : g_lit) {
-    XPLMDestroyInstance(instance);
+  for (auto &[index, lamp] : g_lit) {
+    XPLMDestroyInstance(lamp.instance);
   }
   g_lit.swap(lit);
 
@@ -165,6 +193,22 @@ void light(double now) {
   }
   if (replace) {
     g_last_placed = now;
+  }
+}
+
+// Every frame: move the pulse on. g_lit is ordered by index, which is order
+// along the route, so its n-th entry is the n-th light ahead. Only the lamps
+// whose pulse changes are set again.
+void run_pulse(double now) {
+  const auto on = taxi::pulse_rank(g_lit.size(), now, g_pulse_rate);
+  std::size_t rank = 0;
+  for (auto &[index, lamp] : g_lit) {
+    const float pulse = on && *on == rank ? 1.0f : 0.0f;
+    if (pulse != lamp.pulse) {
+      lamp.pulse = pulse;
+      show(lamp);
+    }
+    ++rank;
   }
 }
 
@@ -236,7 +280,7 @@ void plan_current() {
 } // namespace
 
 bool start(const std::string &plugin_root, const std::string &system_path,
-           taxi::LightsMode mode) {
+           taxi::LightsMode mode, double pulse_rate) {
   if (mode == taxi::LightsMode::Off) {
     log("switched off (taxi_lights = off)");
     return false;
@@ -252,9 +296,12 @@ bool start(const std::string &plugin_root, const std::string &system_path,
   g_lon = XPLMFindDataRef("sim/flightmodel/position/longitude");
   g_airport_lights = XPLMFindDataRef("sim/graphics/scenery/airport_light_level");
   g_mode = mode;
+  g_pulse_rate = pulse_rate;
   g_system_path = system_path;
   g_started = true;
-  log(std::string("on (taxi_lights = ") + taxi::lights_mode_name(mode) + ")");
+  log(std::string("on (taxi_lights = ") + taxi::lights_mode_name(mode) + ", taxi_lights_pulse = " +
+      (pulse_rate > 0.0 ? std::to_string(pulse_rate) + " lights a second" : std::string("off")) +
+      ")");
   return true;
 }
 
@@ -368,6 +415,7 @@ void tick() {
     return;
   }
   const double now = now_s();
+  run_pulse(now);
   if (now - g_last_tick < kTickS) {
     return;
   }

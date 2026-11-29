@@ -158,7 +158,10 @@ console's own controller tests, so the words and buttons are the real ones.
     ![The HUD with Oceanic: a position report at flight level 350 acknowledged by Gander Oceanic, with buttons for the next position report, an altitude request and the next fix](images/hud-oceanic.png)
 
 If your client supports it, a taxi route you have read back is **lit in the
-cockpit**: follow the greens to the hold short.
+cockpit**: follow the greens to the hold short. A brighter light runs along
+them, away from you, so you can tell them from the airport's own taxiway
+lights. `taxi_lights_pulse` in `zoal_atc.cfg` sets how fast, in lights a
+second (`2` by default, `off` for steady greens).
 
 ### Readbacks
 

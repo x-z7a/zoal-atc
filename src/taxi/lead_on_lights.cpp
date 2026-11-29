@@ -1,11 +1,13 @@
 #include "zoal_atc/taxi/lead_on_lights.hpp"
 
+#include <cctype>
 #include <cmath>
 #include <vector>
 #include <optional>
 #include <algorithm>
 #include <cstddef>
 #include <limits>
+#include <string>
 
 namespace zoal_atc::taxi {
 
@@ -356,6 +358,34 @@ std::vector<std::size_t> lights_ahead(const LightPlan &plan, double along_m, dou
 bool stop_bar_ahead(const LightPlan &plan, double along_m, double ahead_m) {
   if (!plan.stop_bar.has_value()) return false;
   return plan.stop_bar->along_m <= along_m + ahead_m;
+}
+
+std::optional<std::size_t> pulse_rank(std::size_t lit, double time_s, double lights_per_s) {
+  if (lit == 0 || !(lights_per_s > 0.0) || !std::isfinite(time_s)) return std::nullopt;
+  const double cycle = static_cast<double>(lit + kPulseGapSteps);
+  double step = std::fmod(time_s * lights_per_s, cycle);
+  if (step < 0.0) step += cycle;
+  const auto rank = static_cast<std::size_t>(step);
+  if (rank >= lit) return std::nullopt;
+  return rank;
+}
+
+double parse_pulse_rate(const std::string &text) {
+  const auto first = text.find_first_not_of(" \t\r\n");
+  if (first == std::string::npos) return kDefaultPulseRate;
+  const auto last = text.find_last_not_of(" \t\r\n");
+  std::string trimmed = text.substr(first, last - first + 1);
+  for (auto &c : trimmed) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  if (trimmed == "off") return 0.0;
+  try {
+    std::size_t used = 0;
+    const double rate = std::stod(trimmed, &used);
+    if (used != trimmed.size() || !std::isfinite(rate)) return kDefaultPulseRate;
+    if (rate <= 0.0) return 0.0;
+    return std::clamp(rate, kMinPulseRate, kMaxPulseRate);
+  } catch (...) {
+    return kDefaultPulseRate;
+  }
 }
 
 } // namespace zoal_atc::taxi

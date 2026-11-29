@@ -16,9 +16,11 @@ namespace zoal_atc::xplane::taxi_lights {
 
 // Loads the light objects from <plugin_root>/objects. False (and a logged
 // reason) when the pilot switched the lights off or the objects are missing,
-// in which case the plugin does not declare taxi_route_v1.
+// in which case the plugin does not declare taxi_route_v1. pulse_rate is how
+// many lights a second the running pulse steps (taxi::parse_pulse_rate); 0
+// leaves the greens steady.
 bool start(const std::string &plugin_root, const std::string &system_path,
-           taxi::LightsMode mode);
+           taxi::LightsMode mode, double pulse_rate);
 void stop();
 
 // Reader thread: true when payload was a taxi_route frame (now queued).
