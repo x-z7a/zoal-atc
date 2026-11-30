@@ -108,15 +108,22 @@ void one_point_is_nothing() {
 }
 
 void the_pulse_runs_away_from_the_aircraft() {
-  // Two lights a second over four lights: ranks 0..3, then two steps dark.
+  // Two lights a second over four lights: ranks 0..3 in two seconds, then the
+  // pause, then the next wave.
   require(pulse_rank(4, 0.0, 2.0) == std::optional<std::size_t>(0), "starts nearest");
   require(pulse_rank(4, 0.6, 2.0) == std::optional<std::size_t>(1), "second light");
   require(pulse_rank(4, 1.9, 2.0) == std::optional<std::size_t>(3), "farthest");
-  require(!pulse_rank(4, 2.2, 2.0), "between waves");
-  require(!pulse_rank(4, 2.9, 2.0), "still between waves");
-  require(pulse_rank(4, 3.0, 2.0) == std::optional<std::size_t>(0), "next wave");
+  require(!pulse_rank(4, 2.2, 2.0), "past the farthest");
+  require(!pulse_wave_over(4, 2.9, 2.0), "still pausing");
+  require(pulse_wave_over(4, 2.0 + kPulseGapS, 2.0), "next wave");
   require(!pulse_rank(0, 1.0, 2.0), "nothing lit");
   require(!pulse_rank(4, 1.0, 0.0), "pulse off");
+  require(!pulse_rank(4, -0.1, 2.0), "not started");
+  // At the default rate a 400 m stretch (27 lights at 15 m) sweeps in under
+  // two seconds: a flash running away, not a crawl.
+  require(pulse_wave_over(27, 27.0 / kDefaultPulseRate + kPulseGapS, kDefaultPulseRate) &&
+              27.0 / kDefaultPulseRate < 2.0,
+          "default sweeps quickly");
 }
 
 void the_pulse_rate_is_the_pilots() {
@@ -125,7 +132,7 @@ void the_pulse_rate_is_the_pilots() {
   near(parse_pulse_rate("Off"), 0.0, 1e-9, "off");
   near(parse_pulse_rate("0"), 0.0, 1e-9, "zero is off");
   near(parse_pulse_rate("0.1"), kMinPulseRate, 1e-9, "clamped up");
-  near(parse_pulse_rate("50"), kMaxPulseRate, 1e-9, "clamped down");
+  near(parse_pulse_rate("500"), kMaxPulseRate, 1e-9, "clamped down");
   near(parse_pulse_rate("fast"), kDefaultPulseRate, 1e-9, "unreadable");
 }
 

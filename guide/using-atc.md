@@ -161,7 +161,7 @@ If your client supports it, a taxi route you have read back is **lit in the
 cockpit**: follow the greens to the hold short. A brighter light runs along
 them, away from you, so you can tell them from the airport's own taxiway
 lights. `taxi_lights_pulse` in `zoal_atc.cfg` sets how fast, in lights a
-second (`2` by default, `off` for steady greens).
+second (`20` by default, `off` for steady greens).
 
 ### Readbacks
 

@@ -44,6 +44,8 @@ bool g_started = false;
 taxi::LightsMode g_mode = taxi::LightsMode::Always;
 // taxi_lights_pulse: lights a second the pulse steps; 0 for steady lights.
 double g_pulse_rate = taxi::kDefaultPulseRate;
+// When the running pulse's wave started; below zero before the first.
+double g_wave_start = -1.0;
 std::string g_system_path;
 // Reader thread only: the scenery this sim draws each airport from.
 std::map<std::string, std::string> g_own_scenery;
@@ -200,7 +202,10 @@ void light(double now) {
 // along the route, so its n-th entry is the n-th light ahead. Only the lamps
 // whose pulse changes are set again.
 void run_pulse(double now) {
-  const auto on = taxi::pulse_rank(g_lit.size(), now, g_pulse_rate);
+  if (g_wave_start < 0.0 || taxi::pulse_wave_over(g_lit.size(), now - g_wave_start, g_pulse_rate)) {
+    g_wave_start = now;
+  }
+  const auto on = taxi::pulse_rank(g_lit.size(), now - g_wave_start, g_pulse_rate);
   std::size_t rank = 0;
   for (auto &[index, lamp] : g_lit) {
     const float pulse = on && *on == rank ? 1.0f : 0.0f;

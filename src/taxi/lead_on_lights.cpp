@@ -360,14 +360,16 @@ bool stop_bar_ahead(const LightPlan &plan, double along_m, double ahead_m) {
   return plan.stop_bar->along_m <= along_m + ahead_m;
 }
 
-std::optional<std::size_t> pulse_rank(std::size_t lit, double time_s, double lights_per_s) {
-  if (lit == 0 || !(lights_per_s > 0.0) || !std::isfinite(time_s)) return std::nullopt;
-  const double cycle = static_cast<double>(lit + kPulseGapSteps);
-  double step = std::fmod(time_s * lights_per_s, cycle);
-  if (step < 0.0) step += cycle;
-  const auto rank = static_cast<std::size_t>(step);
-  if (rank >= lit) return std::nullopt;
-  return rank;
+std::optional<std::size_t> pulse_rank(std::size_t lit, double wave_s, double lights_per_s) {
+  if (lit == 0 || !(lights_per_s > 0.0) || !std::isfinite(wave_s) || wave_s < 0.0) return std::nullopt;
+  const double step = wave_s * lights_per_s;
+  if (step >= static_cast<double>(lit)) return std::nullopt;
+  return static_cast<std::size_t>(step);
+}
+
+bool pulse_wave_over(std::size_t lit, double wave_s, double lights_per_s) {
+  if (!(lights_per_s > 0.0) || !std::isfinite(wave_s)) return true;
+  return wave_s >= static_cast<double>(lit) / lights_per_s + kPulseGapS;
 }
 
 double parse_pulse_rate(const std::string &text) {

@@ -74,17 +74,23 @@ bool stop_bar_ahead(const LightPlan &plan, double along_m, double ahead_m);
 
 // The pulse that runs away from the aircraft along the lit lights, so the
 // route can be told from the airport's own centreline lights, which never
-// move. It steps one light at a time from the nearest lit light to the
-// farthest, then waits kPulseGapSteps steps and starts again.
-inline constexpr double kDefaultPulseRate = 2.0; // lights a second
+// move. Like an approach rabbit: a wave flashes each light in turn from the
+// nearest lit light to the farthest, quickly, then the lights stay steady for
+// kPulseGapS and the next wave starts.
+inline constexpr double kDefaultPulseRate = 20.0; // lights a second
 inline constexpr double kMinPulseRate = 0.5;
-inline constexpr double kMaxPulseRate = 10.0;
-inline constexpr std::size_t kPulseGapSteps = 2;
+inline constexpr double kMaxPulseRate = 60.0;
+inline constexpr double kPulseGapS = 1.0;
 
-// Which of the `lit` lights ahead the pulse is on at time_s, by rank (0 the
-// nearest the aircraft), or nullopt between waves, with no lights, or with
-// the pulse off (rate not above zero).
-std::optional<std::size_t> pulse_rank(std::size_t lit, double time_s, double lights_per_s);
+// Which of the `lit` lights ahead the pulse is on wave_s seconds into a wave,
+// by rank (0 the nearest the aircraft), or nullopt once the wave has passed
+// the farthest, with no lights, or with the pulse off (rate not above zero).
+std::optional<std::size_t> pulse_rank(std::size_t lit, double wave_s, double lights_per_s);
+
+// True when a wave wave_s seconds old has run over `lit` lights and its pause:
+// time to start the next. Waves are timed from their own start, not from a
+// clock, so a light passing behind the aircraft never makes one jump.
+bool pulse_wave_over(std::size_t lit, double wave_s, double lights_per_s);
 
 // The pilot's taxi_lights_pulse: lights a second, clamped to
 // [kMinPulseRate, kMaxPulseRate]; "off" or 0 is 0 (no pulse); empty or
