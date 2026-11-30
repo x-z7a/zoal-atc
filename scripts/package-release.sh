@@ -54,7 +54,7 @@ fi
 # loaded from objects/ beside the plugin. Without them the plugin
 # does not declare taxi_route_v1.
 cmake -E make_directory "${release_dir}/objects"
-for asset in taxi_lead_on_green.obj taxi_stop_bar.obj; do
+for asset in taxi_lead_on_green.obj taxi_lead_on_pulse.obj taxi_stop_bar.obj; do
   cmake -E copy "${repo_root}/resources/objects/${asset}" "${release_dir}/objects/${asset}"
 done
 

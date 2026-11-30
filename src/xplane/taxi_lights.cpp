@@ -14,6 +14,7 @@
 #include <chrono>
 #include <deque>
 #include <fstream>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -52,6 +53,7 @@ std::map<std::string, std::string> g_own_scenery;
 
 XPLMObjectRef g_green = nullptr;
 XPLMObjectRef g_red = nullptr;
+XPLMObjectRef g_flash = nullptr;
 XPLMProbeRef g_probe = nullptr;
 XPLMDataRef g_lat = nullptr;
 XPLMDataRef g_lon = nullptr;
@@ -62,16 +64,21 @@ taxi::LightPlan g_plan;
 double g_along = 0.0;
 double g_last_tick = -1.0;
 double g_last_placed = -1.0;
-// A lit green, with where it was put, so its data can be set again each frame
-// without probing the terrain.
+// A lit green, with where it was put, so the pulse can be moved onto it each
+// frame without probing the terrain.
 struct Lamp {
   XPLMInstanceRef instance = nullptr;
   XPLMDrawInfo_t where{};
   float daylight = 1.0f;
-  float pulse = 0.0f;
 };
 std::map<std::size_t, Lamp> g_lit;
 XPLMInstanceRef g_stop_bar = nullptr;
+// The running pulse: one bright lamp of its own, moved from green to green
+// during a wave and put out between waves. A lamp switched by an instance
+// dataref after placement never showed in the sim, so the pulse moves an
+// instance instead.
+XPLMInstanceRef g_pulse = nullptr;
+std::size_t g_pulse_on = 0;
 
 void log(const std::string &line) {
   XPLMDebugString(("zoal-atc: taxi lights: " + line + "\n").c_str());
@@ -81,13 +88,10 @@ double now_s() {
   return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 
-// The datarefs the light objects read, fed per instance. daylight picks the
-// day or the night lamp: X-Plane's taxi_g and taxi_r are airport lights, off
-// by day (x-z7a/atc#1185). pulse is 1 on the one green the running pulse is
-// on, which shows a brighter lamp, so the route can be told from the
-// airport's own centreline lights.
-const char *kInstanceDatarefs[] = {"zoal_atc/taxi_lights/daylight",
-                                   "zoal_atc/taxi_lights/pulse", nullptr};
+// The one dataref the light objects read, fed per instance: daylight picks
+// the day or the night lamp. X-Plane's taxi_g and taxi_r are airport lights,
+// off by day (x-z7a/atc#1185).
+const char *kInstanceDatarefs[] = {"zoal_atc/taxi_lights/daylight", nullptr};
 
 float daylight() {
   if (g_airport_lights == nullptr) {
@@ -119,7 +123,7 @@ XPLMDrawInfo_t where_on_ground(const taxi::Light &light) {
 }
 
 void show(Lamp &lamp) {
-  const float data[] = {lamp.daylight, lamp.pulse};
+  const float data[] = {lamp.daylight};
   XPLMInstanceSetPosition(lamp.instance, &lamp.where, data);
 }
 
@@ -142,7 +146,15 @@ XPLMInstanceRef make(XPLMObjectRef object) {
   return XPLMCreateInstance(object, kInstanceDatarefs);
 }
 
+void pulse_out() {
+  if (g_pulse != nullptr) {
+    XPLMDestroyInstance(g_pulse);
+    g_pulse = nullptr;
+  }
+}
+
 void put_out() {
+  pulse_out();
   for (auto &[index, lamp] : g_lit) {
     XPLMDestroyInstance(lamp.instance);
   }
@@ -199,21 +211,29 @@ void light(double now) {
 }
 
 // Every frame: move the pulse on. g_lit is ordered by index, which is order
-// along the route, so its n-th entry is the n-th light ahead. Only the lamps
-// whose pulse changes are set again.
+// along the route, so its n-th entry is the n-th light ahead. Between waves
+// the pulse is put out, and each wave makes it afresh with the sim's light.
 void run_pulse(double now) {
   if (g_wave_start < 0.0 || taxi::pulse_wave_over(g_lit.size(), now - g_wave_start, g_pulse_rate)) {
     g_wave_start = now;
   }
   const auto on = taxi::pulse_rank(g_lit.size(), now - g_wave_start, g_pulse_rate);
-  std::size_t rank = 0;
-  for (auto &[index, lamp] : g_lit) {
-    const float pulse = on && *on == rank ? 1.0f : 0.0f;
-    if (pulse != lamp.pulse) {
-      lamp.pulse = pulse;
-      show(lamp);
+  if (!on || g_flash == nullptr) {
+    pulse_out();
+    return;
+  }
+  auto lamp = std::next(g_lit.begin(), static_cast<std::ptrdiff_t>(*on));
+  const bool fresh = g_pulse == nullptr;
+  if (fresh) {
+    g_pulse = make(g_flash);
+    if (g_pulse == nullptr) {
+      return;
     }
-    ++rank;
+  }
+  if (fresh || g_pulse_on != lamp->first) {
+    g_pulse_on = lamp->first;
+    const float data[] = {lamp->second.daylight};
+    XPLMInstanceSetPosition(g_pulse, &lamp->second.where, data);
   }
 }
 
@@ -338,6 +358,10 @@ void stop() {
     XPLMUnloadObject(g_red);
     g_red = nullptr;
   }
+  if (g_flash != nullptr) {
+    XPLMUnloadObject(g_flash);
+    g_flash = nullptr;
+  }
 }
 
 bool offer_frame(const std::string &payload) {
@@ -383,6 +407,8 @@ void tick() {
     g_objects_tried = true;
     g_green = XPLMLoadObject((g_objects_dir + "taxi_lead_on_green.obj").c_str());
     g_red = XPLMLoadObject((g_objects_dir + "taxi_stop_bar.obj").c_str());
+    // Without it the greens are steady; the route still shows.
+    g_flash = XPLMLoadObject((g_objects_dir + "taxi_lead_on_pulse.obj").c_str());
     if (g_green == nullptr || g_red == nullptr) {
       log("the light objects are missing from " + g_objects_dir + "; taxi routes are not lit");
     }

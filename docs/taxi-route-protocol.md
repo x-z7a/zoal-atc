@@ -94,9 +94,11 @@ search never crosses from one into the other.
   a pulse runs along them: one green at a time, from the nearest lit light
   to the farthest, quickly (20 lights a second), then a one-second pause and
   again. Each wave is timed from its own start, so a light passing behind the
-  aircraft never makes it jump. The object dataref
-  `zoal_atc/taxi_lights/pulse`, 1 on that green and set every frame, shows a
-  brighter lamp over the steady one (40,000 cd by day, 3,000 cd by night).
+  aircraft never makes it jump. The pulse is an object of its own,
+  `taxi_lead_on_pulse.obj`, a brighter lamp (40,000 cd by day, 3,000 cd by
+  night) moved onto each green in turn and put out between waves. A lamp
+  switched on by an instance dataref after placement never showed in the
+  sim, so nothing is switched that way.
   The airport's lights never move, so the moving one is ours. The stop bar
   stays steady. The plugin never touches the airport's own lights.
 - The objects are loaded on the plugin's first flight-loop tick, never at
