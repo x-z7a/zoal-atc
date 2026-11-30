@@ -187,6 +187,17 @@ if(ZOAL_ATC_BUILD_PLUGIN)
         src/xplane/imgui_window.cpp
         src/xplane/panel_window.cpp
         src/xplane/xplane_plugin.cpp
+        src/xplane/atc_speech.cpp
+        src/xplane/plugin_config.cpp
+        src/xplane/plugin_models.cpp
+        src/xplane/plugin_new_flight.cpp
+        src/xplane/plugin_ptt.cpp
+        src/xplane/plugin_receiver.cpp
+        src/xplane/plugin_runtime.cpp
+        src/xplane/plugin_settings.cpp
+        src/xplane/sim_datarefs.cpp
+        src/xplane/sim_telemetry.cpp
+        src/xplane/sim_weather.cpp
         src/xplane/folder_picker.cpp
         src/xplane/traffic_labels.cpp
         src/xplane/traffic_layer.cpp
