@@ -191,7 +191,7 @@ controller acknowledges and asks for the nature of the emergency and your
 intentions.
 
 If you know where you want to land, say so in the same call, by its identifier:
-*"Mayday, mayday, mayday, engine fire, request direct KPUB."* Departure or Center
+*"Mayday, mayday, mayday, request direct CYOW."* Departure or Center
 clears you straight there, tells you where the airport is from you, and gives you
 its controller's frequency once you are close enough to use it.
 
