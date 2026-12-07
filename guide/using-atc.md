@@ -191,9 +191,13 @@ controller acknowledges and asks for the nature of the emergency and your
 intentions.
 
 If you know where you want to land, say so in the same call, by its identifier:
-*"Mayday, mayday, mayday, engine fire, request direct KPUB."* Center clears you
-straight there, tells you where the airport is from you, and gives you its
-controller's frequency once you are close enough to use it.
+*"Mayday, mayday, mayday, engine fire, request direct KPUB."* Departure or Center
+clears you straight there, tells you where the airport is from you, and gives you
+its controller's frequency once you are close enough to use it.
+
+If you declare a mayday and do not say where, they tell you the nearest airport
+with enough runway for your aircraft. Answer *"we'll take that"* to go there, or
+name another.
 
 ## Good radio habits
 
