@@ -15,11 +15,11 @@ namespace zoal_atc::gui {
 // button speaks, a transcript, a callsign — are never looked up: only what
 // the plugin writes on the screen.
 //
-// The table is in i18n.cpp, one row per English string with its Spanish and
-// French, and a test checks that every row has both.
+// The table is in i18n.cpp, one row per English string with its Spanish,
+// French and Italian, and a test checks that every row has all three.
 
 // set_ui_language chooses the language the panel and the HUD are drawn in:
-// "en", "es" or "fr"; anything else is English. Called from the main thread,
+// "en", "es", "fr" or "it"; anything else is English. Called from the main thread,
 // which is the one that draws.
 void set_ui_language(const std::string &language);
 
@@ -33,7 +33,7 @@ const char *tr(const char *english);
 std::string tr(const std::string &english);
 
 // translations is how many rows the table has, and translation_complete
-// whether every row has Spanish and French: for the test.
+// whether every row has every language: for the test.
 std::size_t translations();
 bool translation_complete(std::string *missing);
 

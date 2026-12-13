@@ -64,15 +64,15 @@ your accent or microphone.
 
 ## Reply languages
 
-In the panel's **Settings → Reply language**, choose **English**, **Español** or
-**Français**. Changing it reconnects to ATC.
+In the panel's **Settings → Reply language**, choose **English**, **Español**,
+**Français** or **Italiano**. Changing it reconnects to ATC.
 
 - **Only the replies change.** Speak and type to ATC in **English**, whatever
   language they answer in.
 - **Every controller** answers in the language you choose, from Delivery to
   Oceanic.
 - Airport, fix, procedure and position names are said **as published**.
-- A Spanish or French reply is read by a Spanish or French voice.
+- A Spanish, French or Italian reply is read by a voice of that language.
 
 ## Controller voices
 

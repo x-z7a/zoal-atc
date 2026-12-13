@@ -209,6 +209,8 @@ int main() {
         "language = FR-ca\nurl = ws://atc.zoal.app/plugin\n", WebSocketEndpoint{});
     require(result.ok, "language parsed: " + result.error);
     require_eq(result.endpoint.language, "fr", "French, from fr-CA");
+    const auto italian = apply_config_text("language = it_IT\n", WebSocketEndpoint{});
+    require_eq(italian.endpoint.language, "it", "Italian, from it_IT");
     const auto german = apply_config_text("language = de\n", WebSocketEndpoint{});
     require_eq(german.endpoint.language, "en", "a language nobody wrote is English");
     const auto forged = apply_config_text("language = es\",\"x\":\"y\n", WebSocketEndpoint{});

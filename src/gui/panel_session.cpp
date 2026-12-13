@@ -689,7 +689,7 @@ void PanelSession::apply_settings(const std::string &payload_json) {
     my_voice_ = std::strtoull(voice->c_str(), nullptr, 10);
   }
   if (const auto language = top_string(payload_json, "language")) {
-    language_ = *language == "es" || *language == "fr" ? *language : "en";
+    language_ = *language == "es" || *language == "fr" || *language == "it" ? *language : "en";
     set_ui_language(language_);
   }
   if (const auto keep = json_raw_field(payload_json, "logbookKeep")) {

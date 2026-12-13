@@ -14,7 +14,8 @@ pace — measured here between 2.2 and 3.0 words a second — and a controller
 does not. Each is timed saying ordinary transmissions at speed 1.0 and given the
 factor that brings it to TARGET_WPS.
 
-Run with sherpa-onnx installed (pip install sherpa-onnx numpy) against the
+Run with the sherpa-onnx the plugin pins in scripts/sherpa-onnx-version.txt (pip
+install sherpa-onnx==1.13.8 numpy; 2.0.4 speaks garble from this model) against the
 Kokoro model directory; it writes src/tts/voice_catalogue_table.inc, which is
 committed so a build needs none of this, and src/tts/aviation_lexicon.inc.
 
@@ -54,9 +55,21 @@ BLENDS = [
     [("pf_dora", .7), ("af_nova", .3)],
     [("zm_yunjian", .5), ("zm_yunyang", .5)],
     [("zf_xiaoyi", .5), ("zf_xiaoxiao", .5)],
+    # Italian again, for controllers who answer in it: voice_catalogue_3. Of 24
+    # blends tried, these sound least like each other and the five before them,
+    # and whisper heard their Italian as well as it hears the native speakers'.
+    [("if_sara", .6), ("im_nicola", .4)],
+    [("im_nicola", .6), ("bm_george", .4)],
+    [("im_nicola", .6), ("am_onyx", .4)],
+    [("im_nicola", .6), ("em_alex", .4)],
+    [("if_sara", .7), ("bf_emma", .3)],
 ]
 
-# A controller's pace: about 205 words a minute.
+# A controller's pace: about 205 words a minute. The table's speeds for voices
+# 1-72 were measured when they were added, and a run on 13 December measured
+# the same voices faster and would slow them all, by 7% for the Italian ones.
+# So only the rows for 73-77 were taken from it, with that 7% put back, and a
+# shipped voice keeps its pace: check the diff before committing a new table.
 TARGET_WPS = 3.4
 SPEED_MIN, SPEED_MAX = 1.0, 1.6
 

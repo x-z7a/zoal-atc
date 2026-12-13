@@ -395,7 +395,7 @@ std::string reply_language(const std::string &code) {
     }
     primary.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
   }
-  if (primary == "es" || primary == "fr") {
+  if (primary == "es" || primary == "fr" || primary == "it") {
     return primary;
   }
   return "en";

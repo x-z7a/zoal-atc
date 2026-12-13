@@ -7,7 +7,7 @@
 namespace zoal_atc::gui {
 
 // display_numbers is a transcript line as it is shown: numbers spoken as words
-// in English, Spanish or French are written as Arabic numerals. A run of two
+// in English, Spanish, French or Italian are written as Arabic numerals. A run of two
 // or more digit words is a number ("two seven zero" -> "270", "cuatro cero
 // nueve seis" -> "4096"), a run with a point between is a decimal ("one two
 // five point three five" -> "125.35"), and a run with thousand or hundred is

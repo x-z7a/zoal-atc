@@ -19,7 +19,7 @@ void require(bool condition, const std::string &message) {
 int main() {
   using namespace zoal_atc::gui;
   std::string missing;
-  require(translation_complete(&missing), "every row has Spanish and French: " + missing);
+  require(translation_complete(&missing), "every row has every language: " + missing);
   require(translations() > 100, "the table holds the panel and the HUD");
 
   // English is the default, and the English comes back unchanged.
@@ -36,6 +36,10 @@ int main() {
 
   set_ui_language("es");
   require(std::strcmp(tr("New flight"), "Nuevo vuelo") == 0, "Spanish");
+  set_ui_language("it");
+  require(ui_language() == "it", "Italian is chosen");
+  require(std::strcmp(tr("New flight"), "Nuovo volo") == 0, "Italian");
+  require(tr(std::string("Request FL230")) == "Richiedi FL230", "an Italian prefix");
   set_ui_language("de");
   require(ui_language() == "en", "German is English until it is written");
   require(std::strcmp(tr("New flight"), "New flight") == 0, "and says English");

@@ -154,7 +154,7 @@ public:
   // The voice a call made by button is spoken in, numbered as the console
   // numbers a station's; zero is the plugin's default.
   std::uint64_t my_voice() const { return my_voice_; }
-  // The language controllers answer this pilot in: "en", "es" or "fr".
+  // The language controllers answer this pilot in: "en", "es", "fr" or "it".
   const std::string &language() const { return language_; }
   bool auto_readback() const { return auto_readback_; }
   // How many radio logs each logbook folder keeps; zero keeps all.

@@ -61,6 +61,21 @@ int main() {
          "piste 27, contactez 118.7");
   expect("Zéro neuf", "09");
 
+  // Italian: digits one at a time, an altitude's thousands as one word.
+  expect("Alitalia uno quattro uno, virate a sinistra prua due nove zero",
+         "Alitalia 141, virate a sinistra prua 290");
+  expect("salite a dodicimila piedi", "salite a 12000 piedi");
+  expect("scendete a tremila quattrocento piedi.", "scendete a 3400 piedi.");
+  expect("mille piedi", "1000 piedi");
+  expect("mille cinquecento piedi", "1500 piedi");
+  expect("ventunomila, trentottomila", "21000, 38000");
+  expect("contattate Milano Controllo uno tre quattro decimali cinque due",
+         "contattate Milano Controllo 134.52");
+  expect("livello di volo tre cinque zero", "livello di volo 350");
+  // English's "due" is a reason and not a two.
+  expect("unable flight level three five zero due traffic", "unable flight level 350 due traffic");
+  expect("cinq mille deux cents", "5200");
+
   // A lone digit word stays a word, unless the word before takes a number.
   expect("Delta un, reçu. Restez à l'écoute.", "Delta un, reçu. Restez à l'écoute.");
   expect("Two pilots connected to one console", "Two pilots connected to one console");

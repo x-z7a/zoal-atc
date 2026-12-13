@@ -1728,7 +1728,8 @@ struct ReplyLanguage {
   const char *name;
 };
 constexpr ReplyLanguage kReplyLanguages[] = {
-    {"en", "English"}, {"es", "Espa\xC3\xB1ol"}, {"fr", "Fran\xC3\xA7" "ais"}};
+    {"en", "English"}, {"es", "Espa\xC3\xB1ol"}, {"fr", "Fran\xC3\xA7" "ais"},
+    {"it", "Italiano"}};
 
 // The voices a pilot may pick for their own calls: the speakers of the
 // language they are answered in, so a pilot flying in French sounds like one.

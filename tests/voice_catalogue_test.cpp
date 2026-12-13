@@ -123,6 +123,10 @@ void test_voices_by_language() {
   require(french.size() == 4, "ff_siwis and her three blends");
   const auto spanish = voices_in("es");
   require(spanish.size() == 6, "three Spanish speakers and three blends");
+  const auto italian = voices_in("it");
+  require(italian.size() == 10, "two Italian speakers and eight blends");
+  require(italian.back() == 77 && voice_catalogue().size() == 77,
+          "voice_catalogue_3 is 77 voices; the console sends no higher number");
   const auto english = voices_in("en");
   for (const std::uint64_t voice : english) {
     require(std::string(voice_catalogue()[voice - 1].name) != "am_santa", "no Santa");

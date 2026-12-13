@@ -72,3 +72,8 @@
 {"70% pf_dora + 30% af_nova", Lexicon::American, {{42, 0.70f}, {7, 0.30f}}, 1.24f},
 {"50% zm_yunjian + 50% zm_yunyang", Lexicon::American, {{49, 0.50f}, {52, 0.50f}}, 1.18f},
 {"50% zf_xiaoyi + 50% zf_xiaoxiao", Lexicon::American, {{48, 0.50f}, {47, 0.50f}}, 1.19f},
+{"60% if_sara + 40% im_nicola", Lexicon::American, {{35, 0.60f}, {36, 0.40f}}, 1.20f},
+{"60% im_nicola + 40% bm_george", Lexicon::American, {{36, 0.60f}, {26, 0.40f}}, 1.28f},
+{"60% im_nicola + 40% am_onyx", Lexicon::American, {{36, 0.60f}, {17, 0.40f}}, 1.24f},
+{"60% im_nicola + 40% em_alex", Lexicon::American, {{36, 0.60f}, {29, 0.40f}}, 1.21f},
+{"70% if_sara + 30% bf_emma", Lexicon::American, {{35, 0.70f}, {21, 0.30f}}, 1.20f},

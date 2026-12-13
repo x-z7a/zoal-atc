@@ -73,7 +73,7 @@ private:
   std::mutex mutex_;
   Engine american_{"lexicon-us-en.txt", "en-us"};
   Engine british_{"lexicon-gb-en.txt", "en"};
-  // A reply the console sent in Spanish or French is read with espeak's
+  // A reply the console sent in Spanish, French or Italian is read with espeak's
   // pronunciation of that language, whatever voice says it. The lexicon is
   // never consulted: sherpa-onnx (1.13.8, kokoro-multi-lang-lexicon.cc) hands
   // the whole text to espeak whenever an engine has a language, so every word
@@ -84,6 +84,7 @@ private:
   // espeak-ng's French is "fr"; there is no "fr-fr" voice, and with it every
   // French reply failed to phonemize and was read by X-Plane's own speech.
   Engine french_{"lexicon-us-en.txt", "fr"};
+  Engine italian_{"lexicon-us-en.txt", "it"};
 
   // engine_for is the engine that reads text in language with voice.
   Engine &engine_for(const std::string &language, const CatalogueVoice &voice);

@@ -31,7 +31,7 @@ differences from how a European or Asian unit really works.
 
 | Topic | Real world | ZOAL ATC |
 | --- | --- | --- |
-| Pilot's language | English, or the local language where the state allows it (Annex 10, Vol II 5.2.1.2) | You speak and type **English only**. Replies can be English, Spanish or French. |
+| Pilot's language | English, or the local language where the state allows it (Annex 10, Vol II 5.2.1.2) | You speak and type **English only**. Replies can be English, Spanish, French or Italian. |
 | Speech | A trained controller understands accents and clipped calls | Your speech is transcribed by a model on your computer. Mishearings happen and are answered with "say again". |
 | Blocked transmissions | Two stations keying at once are heard as a squeal | Calls are queued and answered in order; nothing is ever blocked. |
 | ATIS | A recorded broadcast on the ATIS frequency (7110.65 2-9) | **No ATIS broadcast** to tune. Controllers give you the wind and altimeter directly. |

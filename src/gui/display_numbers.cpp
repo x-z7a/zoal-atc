@@ -11,7 +11,7 @@ namespace zoal_atc::gui {
 
 namespace {
 
-enum class Kind { none, digit, thousand, hundred, hundreds, point, keyword, tens, procedure };
+enum class Kind { none, digit, thousand, thousands, hundred, hundreds, point, keyword, tens, procedure };
 
 struct Word {
   const char *key;
@@ -19,8 +19,10 @@ struct Word {
   int value;
 };
 
-// English (with the ICAO tree/fife/niner), Spanish and French. Words two
-// languages share ("six") say the same number in both.
+// English (with the ICAO tree/fife/niner), Spanish, French and Italian. Words
+// two languages share ("six", "zero") say the same number in both. Italian's
+// "due" is also English's ("unable due traffic"), which display_numbers sorts
+// out by the words around it.
 constexpr Word kWords[] = {
     {"zero", Kind::digit, 0},      {"one", Kind::digit, 1},
     {"two", Kind::digit, 2},       {"three", Kind::digit, 3},
@@ -38,6 +40,10 @@ constexpr Word kWords[] = {
     {"trois", Kind::digit, 3},     {"quatre", Kind::digit, 4},
     {"cinq", Kind::digit, 5},      {"sept", Kind::digit, 7},
     {"huit", Kind::digit, 8},      {"neuf", Kind::digit, 9},
+    {"due", Kind::digit, 2},       {"tre", Kind::digit, 3},
+    {"quattro", Kind::digit, 4},   {"cinque", Kind::digit, 5},
+    {"sei", Kind::digit, 6},       {"sette", Kind::digit, 7},
+    {"otto", Kind::digit, 8},      {"nove", Kind::digit, 9},
     {"thousand", Kind::thousand, 1000}, {"mil", Kind::thousand, 1000},
     {"mille", Kind::thousand, 1000},    {"hundred", Kind::hundred, 100},
     {"cent", Kind::hundred, 100},       {"cents", Kind::hundred, 100},
@@ -45,6 +51,12 @@ constexpr Word kWords[] = {
     {"cuatrocientos", Kind::hundreds, 400}, {"quinientos", Kind::hundreds, 500},
     {"seiscientos", Kind::hundreds, 600},   {"setecientos", Kind::hundreds, 700},
     {"ochocientos", Kind::hundreds, 800},   {"novecientos", Kind::hundreds, 900},
+    {"cento", Kind::hundreds, 100},         {"duecento", Kind::hundreds, 200},
+    {"trecento", Kind::hundreds, 300},      {"quattrocento", Kind::hundreds, 400},
+    {"cinquecento", Kind::hundreds, 500},   {"seicento", Kind::hundreds, 600},
+    {"settecento", Kind::hundreds, 700},    {"ottocento", Kind::hundreds, 800},
+    {"novecento", Kind::hundreds, 900},
+    {"decimali", Kind::point, 0},
     {"point", Kind::point, 0},     {"decimal", Kind::point, 0},
     {"punto", Kind::point, 0},     {"coma", Kind::point, 0},
     {"virgule", Kind::point, 0},   {"runway", Kind::keyword, 0},
@@ -53,7 +65,8 @@ constexpr Word kWords[] = {
     {"stand", Kind::keyword, 0},   {"pista", Kind::keyword, 0},
     {"rumbo", Kind::keyword, 0},   {"nivel", Kind::keyword, 0},
     {"piste", Kind::keyword, 0},   {"cap", Kind::keyword, 0},
-    {"niveau", Kind::keyword, 0},
+    {"niveau", Kind::keyword, 0},  {"prua", Kind::keyword, 0},
+    {"livello", Kind::keyword, 0},
     {"ten", Kind::tens, 10},       {"eleven", Kind::tens, 11},
     {"twelve", Kind::tens, 12},     {"thirteen", Kind::tens, 13},
     {"fourteen", Kind::tens, 14},   {"fifteen", Kind::tens, 15},
@@ -66,6 +79,7 @@ constexpr Word kWords[] = {
     {"departure", Kind::procedure, 0}, {"arrival", Kind::procedure, 0},
     {"salida", Kind::procedure, 0},   {"llegada", Kind::procedure, 0},
     {"d\xc3\xa9part", Kind::procedure, 0}, {"arriv\xc3\xa9" "e", Kind::procedure, 0},
+    {"partenza", Kind::procedure, 0},  {"arrivo", Kind::procedure, 0},
 };
 
 struct Token {
@@ -85,6 +99,41 @@ bool is_prefix(char c) { return c == '(' || c == '"' || c == '\'' || c == '['; }
 bool is_suffix(char c) {
   return c == ',' || c == '.' || c == ';' || c == ':' || c == '!' || c == '?' ||
          c == ')' || c == '"' || c == '\'' || c == ']';
+}
+
+// italian_thousands is the value of an Italian altitude's thousands, which the
+// console says as one word: "dodicimila" is 12000 and "trentunomila" 31000.
+// Zero for any other word.
+int italian_thousands(std::string_view word) {
+  constexpr std::string_view kSuffix = "mila";
+  if (word.size() <= kSuffix.size() || word.substr(word.size() - kSuffix.size()) != kSuffix) {
+    return 0;
+  }
+  word.remove_suffix(kSuffix.size());
+  constexpr std::string_view kUnder20[] = {
+      "",       "uno",    "due",      "tre",         "quattro",  "cinque",     "sei",
+      "sette",  "otto",   "nove",     "dieci",       "undici",   "dodici",     "tredici",
+      "quattordici", "quindici", "sedici", "diciassette", "diciotto", "diciannove"};
+  for (int n = 1; n < 20; ++n) {
+    if (word == kUnder20[n]) {
+      return n * 1000;
+    }
+  }
+  constexpr std::string_view kTens[] = {"venti",    "trenta",   "quaranta", "cinquanta",
+                                        "sessanta", "settanta", "ottanta",  "novanta"};
+  for (int ten = 0; ten < 8; ++ten) {
+    // The ten loses its last vowel before uno and otto: ventuno, ventotto.
+    const std::string_view whole = kTens[ten];
+    const std::string_view elided = whole.substr(0, whole.size() - 1);
+    for (int unit = 0; unit < 10; ++unit) {
+      const std::string_view stem = unit == 1 || unit == 8 ? elided : whole;
+      if (word.size() == stem.size() + kUnder20[unit].size() && word.substr(0, stem.size()) == stem &&
+          word.substr(stem.size()) == kUnder20[unit]) {
+        return ((ten + 2) * 10 + unit) * 1000;
+      }
+    }
+  }
+  return 0;
 }
 
 void classify(Token &t) {
@@ -111,6 +160,12 @@ void classify(Token &t) {
     }
   }
   
+  if (const int thousands = italian_thousands(key); thousands > 0) {
+    t.kind = Kind::thousands;
+    t.value = thousands;
+    return;
+  }
+
   // Handle hyphenated tens
   std::size_t dash_pos = key.find('-');
   if (dash_pos != std::string::npos && 
@@ -135,6 +190,40 @@ void classify(Token &t) {
         right_value >= 1 && right_value <= 9) {
       t.kind = Kind::tens;
       t.value = left_value + right_value;
+    }
+  }
+}
+
+// lower is a word as classify compares it.
+std::string lower(std::string_view word) {
+  std::string key(word);
+  for (char &c : key) {
+    c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+  }
+  return key;
+}
+
+// settle_italian decides the two words another language also has, by the
+// company they keep. "due" is English's in a sentence with English's numbers:
+// "unable flight level three five zero due traffic" is FL350 and a reason, not
+// 3502. "mille" is one thousand by itself only where no digits count it, as
+// French's do.
+void settle_italian(std::vector<Token> &tokens) {
+  bool english = false;
+  for (const Token &t : tokens) {
+    const std::string key = lower(t.core);
+    for (const char *word : {"one", "two", "three", "tree", "four", "five", "fife", "seven", "eight",
+                             "nine", "niner", "thousand", "hundred", "unable", "traffic"}) {
+      english = english || key == word;
+    }
+  }
+  for (std::size_t i = 0; i < tokens.size(); ++i) {
+    const std::string key = lower(tokens[i].core);
+    if (english && key == "due") {
+      tokens[i].kind = Kind::none;
+    }
+    if (key == "mille" && (i == 0 || tokens[i - 1].kind != Kind::digit || !tokens[i - 1].suffix.empty())) {
+      tokens[i].kind = Kind::thousands;
     }
   }
 }
@@ -225,7 +314,13 @@ bool parse_number(const std::vector<Token> &t, std::size_t i, std::string &out,
   bool magnitude = false;
   std::size_t pos = e;
   std::string cur = d1;
-  if (!cur.empty() && r.is(pos, Kind::thousand) && r.linked(pos)) {
+  // Italian's thousands are one word with their count in it, and "mille" with
+  // no digits before it is one thousand.
+  if (cur.empty() && r.is(pos, Kind::thousands)) {
+    total += static_cast<std::uint64_t>(t[pos].value);
+    magnitude = true;
+    ++pos;
+  } else if (!cur.empty() && r.is(pos, Kind::thousand) && r.linked(pos)) {
     total += value_of(cur) * 1000;
     magnitude = true;
     ++pos;
@@ -308,6 +403,7 @@ std::string display_numbers(std::string_view text) {
     classify(t);
     tokens.push_back(t);
   }
+  settle_italian(tokens);
   std::size_t trailing = text.size();
   while (trailing > 0 && is_space(text[trailing - 1])) {
     --trailing;
@@ -322,7 +418,8 @@ std::string display_numbers(std::string_view text) {
     bool glue = false;
     
     // Call parse_number first, then append `t.gap` unless glue is true
-    if ((t.kind == Kind::digit || t.kind == Kind::hundreds || t.kind == Kind::tens) &&
+    if ((t.kind == Kind::digit || t.kind == Kind::hundreds || t.kind == Kind::thousands ||
+         t.kind == Kind::tens) &&
         parse_number(tokens, k, number, end, glue)) {
       if (!glue) {
         out += t.gap;

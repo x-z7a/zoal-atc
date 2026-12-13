@@ -186,7 +186,7 @@ Controller voices are made on your own computer by a speech model called
 Kokoro. Nothing is sent to the cloud for this. Here is how it works:
 
 - **Accent by country.** The ATC server picks a voice that fits the country of
-  the airport you are talking to. The plugin includes **74 voices**:
+  the airport you are talking to. The plugin includes **77 voices**:
   - American and British English voices.
   - English spoken with Spanish, French, Hindi (Indian), Italian, Japanese,
     Portuguese (Brazilian) and Mandarin Chinese accents.
@@ -208,7 +208,7 @@ downloaded for this, but the `zoal-atc` plugin folder must be writable.
 ### Reply language
 
 In the panel's **Settings**, **Reply language** picks the language controllers
-answer you in: English, Español or Français. Changing it reconnects to the ATC
+answer you in: English, Español, Français or Italiano. Changing it reconnects to the ATC
 server.
 
 - **Only replies change.** Push-to-talk and typed calls are still **English
@@ -216,8 +216,8 @@ server.
 - **Every controller.** Delivery, Ground, Tower, Departure, Approach, Center
   and Oceanic all answer in the language you pick. Airport, fix and position
   names are said as published.
-- **Voices to match.** A reply in Spanish or French is read by a Spanish or
-  French speaker. **My voice** then lists only that language's speakers.
+- **Voices to match.** A reply in Spanish, French or Italian is read by a speaker
+  of that language. **My voice** then lists only that language's speakers.
 - German is not available yet: the speech model has no German voice.
 
 ## 8. Getting help

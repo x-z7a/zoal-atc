@@ -45,6 +45,9 @@ constexpr const char *kTtsModelName = "kokoro-multi-lang-v1_0";
 // catalogue, so it may name any voice in it. A console never sends a number
 // past the stock English voices to a client that did not declare it.
 constexpr const char *kVoiceCatalogueCapability = "voice_catalogue_2";
+// The same with voices 73-77, the Italian blends added later. Both are sent: an
+// older console reads only the first and never names a voice past 72.
+constexpr const char *kVoiceCatalogue3Capability = "voice_catalogue_3";
 
 // load_stt makes the transcriber from whisper's model under `models`. The
 // console learns the cockpit transcribes from local_stt in the hello.
@@ -86,6 +89,7 @@ void load_tts(const std::string &models, std::vector<std::string> *capabilities)
   const bool catalogue = zoal_atc::tts::prepare_catalogue(voices, &why);
   if (catalogue) {
     capabilities->push_back(kVoiceCatalogueCapability);
+    capabilities->push_back(kVoiceCatalogue3Capability);
   } else {
     log_line("the voice catalogue could not be prepared (" + why +
              "); controllers speak in the stock English voices");

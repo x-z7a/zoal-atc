@@ -47,7 +47,7 @@ struct WebSocketEndpoint {
   // plain token, character-fenced like client_id.
   std::vector<std::string> capabilities;
   // The language the pilot chose to be answered in, an ISO 639-1 code from
-  // reply_language(): "en", "es" or "fr". Sent on the hello where it is not
+  // reply_language(): "en", "es", "fr" or "it". Sent on the hello where it is not
   // English, so a console that predates it is spoken to exactly as before.
   // Only replies change: push-to-talk and typing stay English.
   std::string language = "en";

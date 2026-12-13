@@ -103,7 +103,7 @@ KokoroSynthesizer::KokoroSynthesizer(std::string model_dir, bool catalogue)
       speakers_(catalogue ? static_cast<int>(voice_catalogue().size()) : kEnglishSpeakers) {}
 
 KokoroSynthesizer::~KokoroSynthesizer() {
-  for (Engine *engine : {&american_, &british_, &spanish_, &french_}) {
+  for (Engine *engine : {&american_, &british_, &spanish_, &french_, &italian_}) {
     if (engine->tts != nullptr) {
       SherpaOnnxDestroyOfflineTts(engine->tts);
     }
@@ -191,6 +191,9 @@ KokoroSynthesizer::Engine &KokoroSynthesizer::engine_for(const std::string &lang
   if (language == "fr") {
     return french_;
   }
+  if (language == "it") {
+    return italian_;
+  }
   return voice.lexicon == Lexicon::British ? british_ : american_;
 }
 
@@ -203,7 +206,7 @@ Audio KokoroSynthesizer::synthesize(const std::string &text, int speaker,
   }
   const int sid = std::clamp(speaker, 0, speakers_ - 1);
   const CatalogueVoice &voice = voice_catalogue()[static_cast<std::size_t>(sid)];
-  // A sentence in Spanish or French is read in that language, and the
+  // A sentence in Spanish, French or Italian is read in that language, and the
   // spelling-alphabet words in it as English, in the same voice (readings).
   std::string pending_gap;
   for (const Reading &reading : readings(text, language)) {
