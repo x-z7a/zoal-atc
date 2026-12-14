@@ -29,9 +29,12 @@ void TelemetryDatarefs::resolve() {
       "sim/cockpit2/radios/actuators/com2_standby_frequency_hz_833");
   audio_com_selection =
       XPLMFindDataRef("sim/cockpit2/radios/actuators/audio_com_selection");
+  // The wind at the aircraft. Without "now" the direction is an array, one for
+  // each wind layer, which reads as zero, and the speed does not exist.
   wind_dir_degt =
-      XPLMFindDataRef("sim/weather/aircraft/wind_direction_degt");
-  wind_speed_msc = XPLMFindDataRef("sim/weather/aircraft/wind_speed_msc");
+      XPLMFindDataRef("sim/weather/aircraft/wind_now_direction_degt");
+  wind_speed_msc =
+      XPLMFindDataRef("sim/weather/aircraft/wind_now_speed_msc");
   visibility_sm =
       XPLMFindDataRef("sim/weather/aircraft/visibility_reported_sm");
   cloud_type = XPLMFindDataRef("sim/weather/aircraft/cloud_type");
