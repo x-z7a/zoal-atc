@@ -66,6 +66,7 @@ differences from how a European or Asian unit really works.
 | Separation | Vertical, lateral, longitudinal; vectors and speed used to keep it (7110.65 5-5, Doc 4444 8.7) | **Vertical only**: 5 NM / 1,000 ft en route (2,000 ft above FL410), 3 NM / 1,000 ft in a terminal area. Vectors and speed are not used to separate. |
 | Safety alerts | Traffic and terrain alerts (7110.65 2-1-6) | Traffic alerts with a climb or descent. No terrain alerts. |
 | Terrain and obstacles | Minimum vectoring and IFR altitudes | **No minimum vectoring altitudes.** Vectors and descents are floored by the published minimum sector altitude, which is coarser. You remain responsible for terrain clearance. |
+| Curved approaches | Cleared from the arrival or a starting fix; speeds and spacing assigned | Cleared the same way, with no speeds given for spacing. Circling approaches are not given. |
 | Sectors | Each centre is split into sectors with their own frequencies | Not published anywhere, so a centre works on one frequency for its whole area. |
 | Holding | Holding instructions and expect-further-clearance times (7110.65 4-6) | **Not issued.** |
 | Arrival sequencing | Metering, spacing, speed control | Speed control for jets behind another arrival on the same final. No metering or holding stacks. |
