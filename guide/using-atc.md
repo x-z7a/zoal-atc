@@ -169,9 +169,14 @@ Name the one you want: *"request RNAV Zulu runway 23"*, or press its button.
 The letter counts. If the one you ask for is not published, the controller says
 which ones are.
 
-At most airports you are vectored to final. A few, like Queenstown, have only
-approaches that **curve between mountains** down to the runway, and there you
-fly the published path instead:
+At most airports an arrival is vectored to final. To fly the approach from one of
+its own fixes instead, ask: *"request direct TEFLY for the RNAV Zulu"*, or press
+**Direct TEFLY**, which is there while the controller can give it. If you are too
+close, too high or the turn is too sharp, the answer is "unable" and vectors. With
+no arrival in your flight plan you may be cleared direct without asking.
+
+A few airports, like Queenstown, have only approaches that **curve between
+mountains** down to the runway, and there you fly the published path:
 
 - Stay on your arrival. The controller names the fix where the approach begins:
   *"at UGPED, cleared RNAV Zulu runway 23 approach"*. Keep the altitudes on the
