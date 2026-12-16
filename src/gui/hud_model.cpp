@@ -169,6 +169,16 @@ const char *hud_mode_name(HudMode mode) {
   return mode == HudMode::minimized ? "minimized" : "fixed";
 }
 
+// --- vertical or horizontal -----------------------------------------------------
+
+HudLayout hud_layout_from_name(std::string_view name) {
+  return name == "horizontal" ? HudLayout::horizontal : HudLayout::vertical;
+}
+
+const char *hud_layout_name(HudLayout layout) {
+  return layout == HudLayout::horizontal ? "horizontal" : "vertical";
+}
+
 std::optional<std::int64_t> hud_newest_call_ms(const HudFeed &feed) {
   std::optional<std::int64_t> newest;
   for (const HudLine &line : feed.lines()) {

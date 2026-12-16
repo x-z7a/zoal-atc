@@ -252,6 +252,9 @@ public:
   HudTheme theme() const { return theme_; }
   // Fixed or minimized, as the pilot chose in the panel.
   HudMode mode() const { return mode_; }
+  // Vertical or horizontal, as the pilot chose in the panel. The view draws
+  // either; nothing here depends on which.
+  HudLayout layout() const { return layout_; }
   // Where the pilot last left the HUD: the corner it hangs from.
   const HudPlacement &placement() const { return placement_; }
   // The pilot let go of the bar here: it is used at once and saved, so the
@@ -296,6 +299,7 @@ private:
   std::string callsign_;
   HudTheme theme_ = HudTheme::graphite;
   HudMode mode_ = HudMode::fixed;
+  HudLayout layout_ = HudLayout::vertical;
   HudPlacement placement_;
   std::unordered_map<std::uint64_t, Pending> pending_;
 

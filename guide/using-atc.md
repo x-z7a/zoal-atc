@@ -80,6 +80,20 @@ procedure or **No SID**.
 Buttons are the most reliable way to fly if speech recognition struggles with
 your accent or microphone.
 
+### How the HUD is laid out
+
+In the panel's **Settings → Layout**, choose **Vertical** or **Horizontal**.
+
+- **Vertical**, the default, stacks the bar and the buttons down the right of
+  the screen, in a column as narrow as your callsign. It leaves most of the
+  instrument panel in view.
+- **Horizontal** is the older arrangement: the bar runs across the top and the
+  buttons follow it in rows that wrap, which leaves more of the sky unobscured
+  on a short screen.
+
+The buttons do the same thing either way, and so does the call menu on a
+button.
+
 ## Reply languages
 
 In the panel's **Settings → Reply language**, choose **English**, **Español**,

@@ -87,6 +87,17 @@ enum class HudMode { fixed, minimized };
 HudMode hud_mode_from_name(std::string_view name);
 const char *hud_mode_name(HudMode mode);
 
+// Which way the HUD's own widgets are laid out.
+// Vertical stacks the bar's rows and the calls in columns down the right-hand
+// side, which is what it does now. Horizontal is the older arrangement: the bar
+// and the calls run across the screen in rows that wrap, which leaves more of
+// the sky unobscured on a short screen and suits a wide HUD.
+enum class HudLayout { vertical, horizontal };
+
+// "horizontal", or vertical for anything else, which is the default.
+HudLayout hud_layout_from_name(std::string_view name);
+const char *hud_layout_name(HudLayout layout);
+
 // How long a minimized HUD stays open after a controller's transmission to
 // this aircraft is shown, and after the mouse leaves it: long enough to read a
 // clearance and press its readback, and to move from the bar to a button

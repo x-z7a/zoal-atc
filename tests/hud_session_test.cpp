@@ -1058,6 +1058,28 @@ void the_mode_and_the_corner_are_settings() {
   expect_true(rig.hud.mode() == HudMode::minimized, "another setting leaves it alone");
 }
 
+void the_layout_is_a_setting() {
+  Rig rig;
+  expect_true(rig.hud.layout() == HudLayout::vertical, "vertical by default");
+  rig.hud.on_settings_changed(R"({"hudLayout":"horizontal"})");
+  expect_true(rig.hud.layout() == HudLayout::horizontal, "horizontal when chosen");
+  rig.hud.on_settings_changed(R"({"theme":"night"})");
+  expect_true(rig.hud.layout() == HudLayout::horizontal, "another setting leaves it alone");
+  rig.hud.on_settings_changed(R"({"hudLayout":"diagonal"})");
+  expect_true(rig.hud.layout() == HudLayout::vertical,
+              "a layout that does not exist falls back to the default");
+  // The two settings are independent: each is left alone when the other changes.
+  rig.hud.on_settings_changed(R"({"hudLayout":"horizontal"})");
+  rig.hud.on_settings_changed(R"({"hudMode":"minimized"})");
+  expect_true(rig.hud.mode() == HudMode::minimized &&
+                  rig.hud.layout() == HudLayout::horizontal,
+              "changing the mode leaves the layout alone");
+  rig.hud.on_settings_changed(R"({"hudLayout":"vertical"})");
+  expect_true(rig.hud.mode() == HudMode::minimized &&
+                  rig.hud.layout() == HudLayout::vertical,
+              "changing the layout leaves the mode alone");
+}
+
 } // namespace
 
 // The console announces every plan it files, including the ones the plugin
@@ -1151,6 +1173,7 @@ int main() {
   says_why_no_plan_arrived();
   an_old_plan_replayed_is_not_news();
   the_mode_and_the_corner_are_settings();
+  the_layout_is_a_setting();
   says_the_console_is_reachable_once_subscribed();
   shows_what_atc_just_said();
   picks_up_the_cached_line_on_attach();

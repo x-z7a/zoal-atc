@@ -165,6 +165,7 @@ public:
   bool hud_transcript() const { return hud_transcript_; }
   bool hud_overheard() const { return hud_overheard_; }
   HudMode hud_mode() const { return hud_mode_; }
+  HudLayout hud_layout() const { return hud_layout_; }
   // Whisper (x-z7a/zoal-atc#66): the size chosen ("small", "medium",
   // "large"), the size hearing the pilot now, which differs until the next
   // start, the device ("gpu" or "cpu"), and whether this build has a GPU.
@@ -218,6 +219,7 @@ public:
   void set_hud_transcript(bool on, std::uint64_t steady_ms);
   void set_hud_overheard(bool on, std::uint64_t steady_ms);
   void set_hud_mode(HudMode mode, std::uint64_t steady_ms);
+  void set_hud_layout(HudLayout layout, std::uint64_t steady_ms);
   // Shown at once, saved behind it. The size is used from the next start; the
   // device from the next push-to-talk.
   void set_stt_model(const std::string &size, std::uint64_t steady_ms);
@@ -296,6 +298,7 @@ private:
   bool hud_transcript_ = true;
   bool hud_overheard_ = true;
   HudMode hud_mode_ = HudMode::fixed;
+  HudLayout hud_layout_ = HudLayout::vertical;
   std::string stt_model_ = "small";
   std::string stt_model_in_use_ = "small";
   std::string stt_device_ = "gpu";

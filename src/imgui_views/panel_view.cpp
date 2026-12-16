@@ -2709,6 +2709,35 @@ void settings(const Ui &ui, PanelSession &session, PanelViewState &state,
             "Either way, drag the bar to put the HUD anywhere on the screen."));
   flow.end_setting();
 
+  flow.begin_setting();
+  flow.label(tr("Layout"));
+  flow.gap();
+  {
+    const gui::HudLayout layout = session.hud_layout();
+    float bx = flow.x + 2.0f;
+    for (const auto &[option, label] :
+         {std::pair<gui::HudLayout, const char *>{gui::HudLayout::vertical, "Vertical"},
+          std::pair<gui::HudLayout, const char *>{gui::HudLayout::horizontal, "Horizontal"}}) {
+      const std::string text = tr(label);
+      const float width = button_width(inner, text) + 12.0f;
+      if (button(inner,
+                 option == gui::HudLayout::vertical ? "hud_vertical" : "hud_horizontal",
+                 ImVec2(bx, flow.y), ImVec2(width, kButtonHeight), text,
+                 layout == option ? Variant::filled : Variant::outlined,
+                 session.settings_loaded()) &&
+          layout != option) {
+        const gui::HudLayout picked = option;
+        flow.ui.later([&session, picked, steady] { session.set_hud_layout(picked, steady); });
+      }
+      bx += width + 6.0f;
+    }
+  }
+  flow.y += kButtonHeight;
+  flow.gap();
+  flow.help(tr("Vertical stacks the calls and the menu down the side. Horizontal runs them "
+            "across the screen in rows, the way the HUD was laid out before."));
+  flow.end_setting();
+
   // ---- calls by button ----
   flow.section(tr("Calls by button"));
   flow.begin_setting();

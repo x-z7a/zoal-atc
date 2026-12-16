@@ -190,10 +190,10 @@ std::vector<ActionButton> action_buttons(const HudSession &session) {
 //
 // What the position on the tuned channel would take, as buttons, in the order
 // it expects to hear them (atc docs/architecture/pilot-menu.md): the readback
-// first and filled, then the calls. They are stacked in a column. The channel
-// the pilot was sent to sits at the top and does not scroll; the calls scroll
-// up and down, by the arrows at the strip's ends or the wheel, when there are
-// more than kStripCalls of them beside a transcript.
+// first and filled, then the calls. The pilot chooses how they are laid out --
+// stacked down a column at the right of the screen, or running across it in
+// rows -- and both ways the channel the pilot was sent to comes first and does
+// not scroll.
 
 constexpr float kCallHeight = 26.0f;
 constexpr float kCallGap = 4.0f;
@@ -292,10 +292,12 @@ void call_button(ImDrawList *draw, const Palette &p, const CallButton &button, i
   }
 }
 
-// A wide, flat button with a chevron, for scrolling the call strip up or down.
-// Dimmed and unpressable when there is nothing further that way.
+// A wide, flat button with a chevron, for scrolling the call strip. The
+// chevron points the way the strip scrolls: down and up in the vertical strip,
+// back and ahead in the horizontal one. Dimmed and unpressable when there is
+// nothing further that way.
 bool scroll_arrow(ImDrawList *draw, const Palette &p, const char *id, ImVec2 min,
-                  float width, bool down, bool enabled) {
+                  float width, bool down, bool enabled, bool across = false) {
   bool hovered = false;
   const bool clicked = hit(id, min, ImVec2(width, kArrowHeight), &hovered);
   const ImVec2 max(min.x + width, min.y + kArrowHeight);
@@ -306,10 +308,14 @@ bool scroll_arrow(ImDrawList *draw, const Palette &p, const char *id, ImVec2 min
   draw->AddRect(min, max, faded(lit ? rgba(p.accent, 0.9f) : edge(p), alpha),
                 kArrowHeight * 0.5f, 0, 1.0f);
   const ImVec2 centre(min.x + width * 0.5f, min.y + kArrowHeight * 0.5f);
-  const float w = 5.0f;
-  const float h = down ? 3.0f : -3.0f;
-  const ImVec2 points[] = {ImVec2(centre.x - w, centre.y - h), ImVec2(centre.x, centre.y + h),
-                           ImVec2(centre.x + w, centre.y - h)};
+  // The unit vector towards the end the chevron points at; the chevron is
+  // drawn square to it, three forward and five back across.
+  const float dx = across ? (down ? -1.0f : 1.0f) : 0.0f;
+  const float dy = across ? 0.0f : (down ? 1.0f : -1.0f);
+  const ImVec2 points[] = {
+      ImVec2(centre.x - dy * 5.0f - dx * 3.0f, centre.y - dx * 5.0f - dy * 3.0f),
+      ImVec2(centre.x + dx * 3.0f, centre.y + dy * 3.0f),
+      ImVec2(centre.x + dy * 5.0f - dx * 3.0f, centre.y + dx * 5.0f - dy * 3.0f)};
   draw->AddPolyline(points, 3, faded(rgba(p.accent), alpha), ImDrawFlags_None, 2.0f);
   return clicked && enabled;
 }
@@ -389,8 +395,12 @@ float strip_tail(ImDrawList *draw, HudSession &session, const Palette &p, float 
   return y;
 }
 
-float call_strip(ImDrawList *draw, HudSession &session, const Palette &p,
-                 float right, float y, float *widest) {
+// The vertical strip: a column as wide as its widest button, down the right of
+// the screen. The channel the pilot was sent to sits at the top; the calls
+// scroll up and down, by the arrows at the strip's ends or the wheel, when
+// there are more than kStripCalls of them beside a transcript.
+float call_strip_vertical(ImDrawList *draw, HudSession &session, const Palette &p,
+                          float right, float y, float *widest) {
   const gui::HudCallMenu *menu = session.calls();
   const bool has_next = menu != nullptr && menu->next_frequency_hz != 0 &&
                         menu->next_frequency_hz != session.active_hz();
@@ -550,7 +560,220 @@ float call_strip(ImDrawList *draw, HudSession &session, const Palette &p,
   return strip_tail(draw, session, p, right, max.y, strip_w, widest);
 }
 
-// --- the typing line ---------------------------------------------------------
+// The horizontal strip: the arrangement the HUD had before. With no transcript
+// under it the room is the strip's, so every call gets a place and the rows
+// take as many as they need. Beside one the strip is a single row that
+// scrolls, an arrow at each end.
+float call_strip_horizontal(ImDrawList *draw, HudSession &session, const Palette &p,
+                            float right, float y, float *widest) {
+  const gui::HudCallMenu *menu = session.calls();
+  const bool has_next = menu != nullptr && menu->next_frequency_hz != 0 &&
+                        menu->next_frequency_hz != session.active_hz();
+  if ((menu == nullptr || menu->items.empty()) && !has_next) {
+    return y;
+  }
+
+  // The button that does not scroll.
+  const std::string next_label = has_next ? gui::format_mhz(menu->next_frequency_hz) : "";
+  const float next_w = has_next ? pill_width(next_label, true) : 0.0f;
+
+  // The call menu walked with buttons: which entry the light is on.
+  const bool picking = session.picking();
+  const std::string lit = session.pick_lit();
+
+  std::vector<CallButton> calls;
+  if (menu != nullptr) {
+    for (const gui::HudCallItem &item : menu->items) {
+      // Shut while another voice is on the channel (x-z7a/atc#1143).
+      CallButton button{item.key, item.label, item.readback,
+                        session.call_in_flight(item.key) || !session.may_key_up()};
+      button.choice = !item.options.empty();
+      button.open = button.choice && session.open_choice() != nullptr &&
+                    session.open_choice()->key == item.key;
+      button.lit = picking && lit == item.key;
+      button.width = pill_width(button.label, button.readback || button.choice);
+      calls.push_back(std::move(button));
+    }
+  }
+  if (picking && session.open_choice() == nullptr) {
+    // The menu ends with "No action", which leaves it without a call. With a
+    // choice open it ends its options instead (strip_tail).
+    CallButton none{gui::kHudPickNone, "No action", false, false};
+    none.none = true;
+    none.lit = lit == gui::kHudPickNone;
+    none.width = pill_width(none.label, true);
+    calls.push_back(std::move(none));
+  }
+  // What all of it takes in one row, the gaps between them counted.
+  float calls_w = 0.0f;
+  for (std::size_t i = 0; i < calls.size(); ++i) {
+    calls_w += calls[i].width + (i == 0 ? 0.0f : kCallGap);
+  }
+  const float total_w = next_w + (calls.empty() ? 0.0f : kCallGap) + calls_w;
+
+  const float most = gui::HudPlacement{}.width - kPad * 2.0f;
+  const float pad = 3.0f;
+
+  if (!session.shows_transcript()) {
+    // No transcript under it, so the room is the strip's: every call in rows,
+    // as many as it takes, with nothing to scroll.
+    const float strip_w = std::min(most, total_w + pad * 2.0f);
+    const float inner_left = right - strip_w + pad;
+    const float inner_right = right - pad;
+    std::vector<ImVec2> at;
+    float cx = inner_left;
+    float cy = y + kGap + pad;
+    auto place = [&](float w) {
+      if (cx > inner_left && cx + w > inner_right) {
+        cx = inner_left;
+        cy += kCallHeight + kCallGap;
+      }
+      at.push_back(ImVec2(cx, cy));
+      cx += w + kCallGap;
+    };
+    if (has_next) {
+      place(next_w);
+    }
+    for (const CallButton &button : calls) {
+      place(button.width);
+    }
+    y += kGap;
+    const float strip_h = cy + kCallHeight + pad - y;
+    const ImVec2 min(right - strip_w, y);
+    const ImVec2 max(right, y + strip_h);
+    const float radius = std::min(strip_h * 0.5f, 16.0f);
+    draw->AddRectFilled(min, max, glass(p), radius);
+    draw->AddRect(min, max, edge(p), radius, 1.0f);
+    const ImVec4 everything(min.x, min.y, max.x, max.y);
+    std::size_t n = 0;
+    if (has_next) {
+      if (call_pill(draw, p, "next_frequency", at[n++], next_w, next_label,
+                    Icon::arrow_down, false, true, everything,
+                    picking && lit == gui::kHudPickNext)) {
+        g.state->pressed_next = true;
+      }
+    }
+    int index = 0;
+    for (const CallButton &button : calls) {
+      call_button(draw, p, button, index++, at[n++], button.width, everything);
+    }
+    *widest = std::max(*widest, strip_w);
+    g.state->strip_width = strip_w;
+    return strip_tail(draw, session, p, right, y + strip_h, strip_w, widest);
+  }
+
+  const float strip_h = kCallHeight + pad * 2.0f;
+  const float strip_w = std::min(most, total_w + pad + strip_h * 0.5f);
+  y += kGap;
+  const ImVec2 min(right - strip_w, y);
+  const ImVec2 max(right, y + strip_h);
+  draw->AddRectFilled(min, max, glass(p), strip_h * 0.5f);
+  draw->AddRect(min, max, edge(p), strip_h * 0.5f, 1.0f);
+
+  const float row = y + pad;
+  const ImVec4 everything(min.x, min.y, max.x, max.y);
+  float x = min.x + pad;
+  if (has_next) {
+    if (call_pill(draw, p, "next_frequency", ImVec2(x, row), next_w, next_label,
+                  Icon::arrow_down, false, true, everything,
+                  picking && lit == gui::kHudPickNext)) {
+      g.state->pressed_next = true;
+    }
+    x += next_w + kCallGap;
+  }
+
+  // The calls, scrolled and clipped to what is left of the strip. They stop
+  // short of the strip's rounded end, so one cut off by the edge is cut by
+  // glass rather than by the curve.
+  float left = x;
+  float end = max.x - strip_h * 0.5f;
+  // More calls than fit: a button at each end that scrolls, because a wheel is
+  // not something every pilot has (a trackpad in the sim sends none the HUD
+  // sees), and a row that only scrolls under one is a row whose last calls
+  // cannot be reached.
+  const bool overflowing = calls_w > end - left;
+  ImVec2 back_at{}, ahead_at{};
+  if (overflowing) {
+    back_at = ImVec2(left, row);
+    left += kArrowHeight + kCallGap;
+    ahead_at = ImVec2(max.x - pad - kArrowHeight, row);
+    end = ahead_at.x - kCallGap;
+  }
+  const ImVec4 clip(left, min.y, end, max.y);
+  const float visible = std::max(0.0f, clip.z - clip.x);
+  const float overflow = std::max(0.0f, calls_w - visible);
+  ImGuiIO &io = ImGui::GetIO();
+  if (overflow > 0.0f && ImGui::IsMouseHoveringRect(min, max, false)) {
+    g.state->strip_scroll -= (io.MouseWheel + io.MouseWheelH) * 40.0f;
+  }
+  // The light moved since last frame: scroll to it, so a menu walked with
+  // buttons never lights an entry that is out of sight.
+  const bool lit_moved = g.state->lit_seen != lit;
+  g.state->lit_seen = lit;
+  if (overflowing) {
+    if (lit_moved) {
+      float lead = 0.0f;
+      for (const CallButton &button : calls) {
+        if (button.lit) {
+          if (lead < g.state->strip_scroll) {
+            g.state->strip_scroll = lead;
+          } else if (lead + button.width > g.state->strip_scroll + visible) {
+            g.state->strip_scroll = lead + button.width - visible;
+          }
+          break;
+        }
+        lead += button.width + kCallGap;
+      }
+    }
+    const float page = std::max(40.0f, visible * 0.8f);
+    const bool can_back = g.state->strip_scroll > 0.5f;
+    const bool can_ahead = g.state->strip_scroll < overflow - 0.5f;
+    if (scroll_arrow(draw, p, "strip_back", back_at, kArrowHeight, false, can_back, true)) {
+      g.state->strip_scroll -= page;
+    }
+    if (scroll_arrow(draw, p, "strip_ahead", ahead_at, kArrowHeight, true, can_ahead,
+                     true)) {
+      g.state->strip_scroll += page;
+    }
+  }
+  g.state->strip_scroll = std::clamp(g.state->strip_scroll, 0.0f, overflow);
+
+  draw->PushClipRect(ImVec2(clip.x, clip.y), ImVec2(clip.z, clip.w), true);
+  float cx = left - g.state->strip_scroll;
+  int index = 0;
+  for (const CallButton &button : calls) {
+    call_button(draw, p, button, index++, ImVec2(cx, row), button.width, clip);
+    cx += button.width + kCallGap;
+  }
+  draw->PopClipRect();
+  if (overflow > 0.0f) {
+    // A fade at whichever edge has more, so a row that scrolls says so.
+    constexpr float kFade = 18.0f;
+    const ImU32 solid = rgba(p.sunken, 0.6f);
+    const ImU32 clear = rgba(p.sunken, 0.0f);
+    if (g.state->strip_scroll < overflow) {
+      draw->AddRectFilledMultiColor(ImVec2(clip.z - kFade, row), ImVec2(clip.z, row + kCallHeight),
+                                    clear, solid, solid, clear);
+    }
+    if (g.state->strip_scroll > 0.0f) {
+      draw->AddRectFilledMultiColor(ImVec2(clip.x, row), ImVec2(clip.x + kFade, row + kCallHeight),
+                                    solid, clear, clear, solid);
+    }
+  }
+  *widest = std::max(*widest, strip_w);
+  g.state->strip_width = strip_w;
+
+  return strip_tail(draw, session, p, right, y + strip_h, strip_w, widest);
+}
+
+// Whichever arrangement the pilot chose.
+float call_strip(ImDrawList *draw, HudSession &session, const Palette &p, float right,
+                 float y, float *widest) {
+  if (session.layout() == gui::HudLayout::horizontal) {
+    return call_strip_horizontal(draw, session, p, right, y, widest);
+  }
+  return call_strip_vertical(draw, session, p, right, y, widest);
+}
 //
 // A pilot who would rather type than speak or press: Enter sends what they
 // wrote as a typed call, the way the panel's box does, without opening the
@@ -710,36 +933,149 @@ void finish(float widest, float y) {
   g.state->content_height = y + 4.0f;
 }
 
-void build(HudSession &session, std::int64_t wall, bool collapsed) {
-  const Palette &p = palette(session.theme());
-  ImFont *regular = g.face->regular;
-  ImFont *semibold = g.face->semibold;
-  ImFont *bold = g.face->bold;
+// --- the bar -----------------------------------------------------------------
+//
+// The bar carries the flight number, the radio's annunciators, the console's
+// warning and the handle that opens the menu. It comes in the two arrangements
+// the pilot can choose: a column as narrow as the flight number with the menu
+// under it, or a row across the screen with the menu beside it.
 
-  ImGuiIO &io = ImGui::GetIO();
-  ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
-  ImGui::SetNextWindowSize(io.DisplaySize);
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-  ImGui::Begin("zoal-atc HUD", nullptr,
-               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground |
-                   ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
-                   ImGuiWindowFlags_NoScrollWithMouse |
-                   ImGuiWindowFlags_NoFocusOnAppearing |
-                   ImGuiWindowFlags_NoBringToFrontOnFocus);
-  ImDrawList *draw = ImGui::GetWindowDrawList();
-  g.state->typing_active = false;
+struct Bar {
+  // Where the rows hung under the bar start.
+  float bottom = 0.0f;
+  // How wide the bar's own row is, bar and open menu together. The typing line
+  // is as wide as it.
+  float row_width = 0.0f;
+};
 
-  // Everything hangs from the window's right edge, so the HUD hugs the
-  // screen's corner and grows leftward.
-  const float right = io.DisplaySize.x - kPad;
-  const float top = kPad;
+struct MenuPanel {
+  // Where the panel ends, which is where it started when it is not open.
+  float bottom = 0.0f;
+  float width = 0.0f;
+};
+
+// The menu's panel: the console's error when there is one, otherwise its
+// buttons. `panel_right` is where its right edge sits and `min_y` its top;
+// `stacked` runs the buttons down a column, which is what the vertical HUD
+// does, or across a row at the bar's own height, which is what the horizontal
+// one does so that opening the menu never changes the height.
+MenuPanel draw_menu_panel(ImDrawList *draw, HudSession &session, const Palette &p,
+                          float panel_right, float min_y, bool stacked) {
   const auto &menu = session.menu();
-  const bool open = menu.open();
-  const bool reachable = session.reachable();
-  float widest = 0.0f;
+  MenuPanel out{min_y, 0.0f};
+  if (!menu.open()) {
+    return out;
+  }
+  ImFont *semibold = g.face->semibold;
+  if (!menu.error().empty()) {
+    const float mid = min_y + kBarHeight * 0.5f;
+    const float text_room =
+        kErrorMaxWidth - 10.0f - kIcon - 6.0f - 6.0f - kHandle - 3.0f;
+    const std::string shown = fit(semibold, css(kActionPx), menu.error(), text_room);
+    const float width =
+        10.0f + kIcon + 6.0f + measure(semibold, css(kActionPx), shown).x + 6.0f + kHandle + 3.0f;
+    const ImVec2 min(panel_right - width, min_y);
+    const ImVec2 max(panel_right, min_y + kBarHeight);
+    draw->AddRectFilled(min, max, glass(p), kBarRadius);
+    draw->AddRect(min, max, rgba(p.danger, 0.5f), kBarRadius, 1.0f);
+    float ex = min.x + 10.0f;
+    icon(draw, Icon::warn, ImVec2(ex, mid - kIcon * 0.5f), kIcon, rgba(p.danger));
+    ex += kIcon + 6.0f;
+    text(draw, semibold, css(kActionPx), ImVec2(ex, mid - css(kActionPx) * 0.5f),
+         rgba(p.danger), shown, p);
+    const ImVec2 dismiss_min(max.x - 3.0f - kHandle, mid - kHandle * 0.5f);
+    bool hovered = false;
+    if (hit("dismiss", dismiss_min, ImVec2(kHandle, kHandle), &hovered)) {
+      session.dismiss_error();
+    }
+    if (hovered) {
+      draw->AddCircleFilled(ImVec2(dismiss_min.x + kHandle * 0.5f, mid), kHandle * 0.5f,
+                            rgba(p.danger, 0.16f));
+    }
+    const float size = 13.0f;
+    icon(draw, Icon::close, ImVec2(dismiss_min.x + (kHandle - size) * 0.5f, mid - size * 0.5f),
+         size, rgba(p.danger));
+    return MenuPanel{max.y, width};
+  }
 
-  // ---- the bar: a column, so the HUD is as narrow as the flight number ----
+  std::vector<ActionButton> buttons = action_buttons(session);
+  // One width for every button when they stack, so the column lines up; each
+  // its own width when they run across a row.
+  float button_w = 0.0f;
+  for (const ActionButton &button : buttons) {
+    button_w = std::max(button_w, button.width);
+  }
+  const float count = static_cast<float>(buttons.size());
+  float width = button_w + 2.0f * 2.0f;
+  if (!stacked) {
+    width = 2.0f * 2.0f;
+    for (const ActionButton &button : buttons) {
+      width += button.width;
+    }
+    width += 2.0f * (count - 1.0f);
+  }
+  const float height = stacked ? kActionHeight * count + 2.0f * (count - 1.0f) + 2.0f * 2.0f
+                               : kBarHeight;
+  const ImVec2 min(panel_right - width, min_y);
+  const ImVec2 max(panel_right, min_y + height);
+  draw->AddRectFilled(min, max, glass(p), kBarRadius);
+  draw->AddRect(min, max, edge(p), kBarRadius, 1.0f);
+  float bx = min.x + 2.0f;
+  float by = min.y + 2.0f;
+  for (const ActionButton &button : buttons) {
+    const ImVec2 bmin(bx, stacked ? by : min.y + (kBarHeight - kActionHeight) * 0.5f);
+    const ImVec2 bmax(bmin.x + (stacked ? button_w : button.width), bmin.y + kActionHeight);
+    const float mid = bmin.y + kActionHeight * 0.5f;
+    bool hovered = false;
+    const bool clicked = hit(button.id, bmin, ImVec2(bmax.x - bmin.x, kActionHeight), &hovered);
+    if (clicked && button.enabled) {
+      const std::string id = button.id;
+      g.state->pressed = id == "reload"       ? HudAction::reload_plan
+                         : id == "new_flight" ? HudAction::end_flight
+                                              : HudAction::open_panel;
+    }
+    const float alpha = button.enabled ? 1.0f : 0.45f;
+    ImU32 fg = rgba(p.text);
+    ImU32 icon_colour = rgba(p.accent);
+    if (button.armed) {
+      // Armed is a warning colour: the next press throws a clearance away.
+      draw->AddRectFilled(bmin, bmax, rgba(p.warn, 0.85f), kActionHeight * 0.5f);
+      fg = rgba(p.on_warn);
+      icon_colour = fg;
+    } else if (hovered && button.enabled) {
+      draw->AddRectFilled(bmin, bmax, rgba(p.accent, 0.16f), kActionHeight * 0.5f);
+      draw->AddRect(bmin, bmax, edge(p), kActionHeight * 0.5f, 1.0f);
+    }
+    if (button.done) {
+      fg = rgba(p.active);
+      icon_colour = fg;
+    }
+    icon(draw, button.icon, ImVec2(bmin.x + 8.0f, mid - kIcon * 0.5f), kIcon,
+         faded(icon_colour, alpha));
+    const float tx = bmin.x + 8.0f + kIcon + 5.0f;
+    if (button.armed) {
+      draw->AddText(semibold, css(kActionPx), ImVec2(tx, mid - css(kActionPx) * 0.5f),
+                    faded(fg, alpha), gui::tr(button.label).c_str());
+    } else {
+      text(draw, semibold, css(kActionPx), ImVec2(tx, mid - css(kActionPx) * 0.5f), fg,
+           button.label, p, alpha);
+    }
+    if (stacked) {
+      by += kActionHeight + 2.0f;
+    } else {
+      bx += button.width + 2.0f;
+    }
+  }
+  return MenuPanel{max.y, width};
+}
+
+// The bar as a column, as narrow as its widest row, with the menu under it.
+Bar draw_bar_vertical(ImDrawList *draw, HudSession &session, const Palette &p, float right,
+                      float top, float *widest) {
+  ImFont *bold = g.face->bold;
+  const bool open = session.menu().open();
+  const bool reachable = session.reachable();
+  // A column, so the HUD is as narrow as the flight number.
   const std::string title =
       session.callsign().empty() ? "zoal-atc" : session.callsign();
   const std::string warn = tr("CONSOLE UNREACHABLE");
@@ -775,8 +1111,7 @@ void build(HudSession &session, std::int64_t wall, bool collapsed) {
     const float mid = row_y + kTitleRow * 0.5f;
     float x = centre_x - led_row_w * 0.5f;
     const unsigned led = reachable ? p.active : p.warn;
-    draw->AddCircleFilled(ImVec2(x + kLed * 0.5f, mid), kLed * 1.1f,
-                          rgba(led, 0.25f));
+    draw->AddCircleFilled(ImVec2(x + kLed * 0.5f, mid), kLed * 1.1f, rgba(led, 0.25f));
     draw->AddCircleFilled(ImVec2(x + kLed * 0.5f, mid), kLed * 0.5f, rgba(led));
     x += kLed + 8.0f;
     tracked_text(draw, bold, css(kTitlePx), ImVec2(x, mid - css(kTitlePx) * 0.5f),
@@ -827,110 +1162,135 @@ void build(HudSession &session, std::int64_t wall, bool collapsed) {
     draw->AddCircle(centre, kHandle * 0.5f, edge(p), 0, 1.0f);
     const float size = 14.0f;
     icon(draw, open ? Icon::close : Icon::menu,
-         ImVec2(centre.x - size * 0.5f, centre.y - size * 0.5f), size,
-         rgba(p.accent));
+         ImVec2(centre.x - size * 0.5f, centre.y - size * 0.5f), size, rgba(p.accent));
   }
-  float y = bar_max.y;
-  float menu_width = 0.0f;
 
-  // ---- the menu, in a column under the bar ----
-  if (open && !menu.error().empty()) {
-    const float text_room = kErrorMaxWidth - 10.0f - kIcon - 6.0f - 6.0f -
-                            kHandle - 3.0f;
-    const std::string shown = fit(semibold, css(kActionPx), menu.error(), text_room);
-    const float width = 10.0f + kIcon + 6.0f +
-                        measure(semibold, css(kActionPx), shown).x + 6.0f + kHandle +
-                        3.0f;
-    y += kGap;
-    const float mid = y + kBarHeight * 0.5f;
-    const ImVec2 min(right - width, y);
-    const ImVec2 max(right, y + kBarHeight);
-    draw->AddRectFilled(min, max, glass(p), kBarRadius);
-    draw->AddRect(min, max, rgba(p.danger, 0.5f), kBarRadius, 1.0f);
-    float ex = min.x + 10.0f;
-    icon(draw, Icon::warn, ImVec2(ex, mid - kIcon * 0.5f), kIcon,
-         rgba(p.danger));
-    ex += kIcon + 6.0f;
-    text(draw, semibold, css(kActionPx), ImVec2(ex, mid - css(kActionPx) * 0.5f),
-         rgba(p.danger), shown, p);
-    const ImVec2 dismiss_min(max.x - 3.0f - kHandle, mid - kHandle * 0.5f);
-    bool hovered = false;
-    if (hit("dismiss", dismiss_min, ImVec2(kHandle, kHandle), &hovered)) {
-      session.dismiss_error();
-    }
-    if (hovered) {
-      draw->AddCircleFilled(
-          ImVec2(dismiss_min.x + kHandle * 0.5f, mid), kHandle * 0.5f,
-          rgba(p.danger, 0.16f));
-    }
-    const float size = 13.0f;
-    icon(draw, Icon::close,
-         ImVec2(dismiss_min.x + (kHandle - size) * 0.5f, mid - size * 0.5f),
-         size, rgba(p.danger));
-    menu_width = width;
-    y = max.y;
-  } else if (open) {
-    std::vector<ActionButton> buttons = action_buttons(session);
-    // One width for every button, so the column lines up.
-    float button_w = 0.0f;
-    for (const ActionButton &button : buttons) {
-      button_w = std::max(button_w, button.width);
-    }
-    const float count = static_cast<float>(buttons.size());
-    const float width = button_w + 2.0f * 2.0f;
-    const float height = kActionHeight * count + 2.0f * (count - 1.0f) + 2.0f * 2.0f;
-    y += kGap;
-    const ImVec2 min(right - width, y);
-    const ImVec2 max(right, y + height);
-    draw->AddRectFilled(min, max, glass(p), kBarRadius);
-    draw->AddRect(min, max, edge(p), kBarRadius, 1.0f);
-    float by = min.y + 2.0f;
-    for (const ActionButton &button : buttons) {
-      const ImVec2 bmin(min.x + 2.0f, by);
-      const ImVec2 bmax(bmin.x + button_w, by + kActionHeight);
-      const float mid = by + kActionHeight * 0.5f;
-      bool hovered = false;
-      const bool clicked =
-          hit(button.id, bmin, ImVec2(button_w, kActionHeight), &hovered);
-      if (clicked && button.enabled) {
-        const std::string id = button.id;
-        g.state->pressed = id == "reload"       ? HudAction::reload_plan
-                         : id == "new_flight" ? HudAction::end_flight
-                                              : HudAction::open_panel;
-      }
-      const float alpha = button.enabled ? 1.0f : 0.45f;
-      ImU32 fg = rgba(p.text);
-      ImU32 icon_colour = rgba(p.accent);
-      if (button.armed) {
-        // Armed is a warning colour: the next press throws a clearance away.
-        draw->AddRectFilled(bmin, bmax, rgba(p.warn, 0.85f), kActionHeight * 0.5f);
-        fg = rgba(p.on_warn);
-        icon_colour = fg;
-      } else if (hovered && button.enabled) {
-        draw->AddRectFilled(bmin, bmax, rgba(p.accent, 0.16f),
-                            kActionHeight * 0.5f);
-        draw->AddRect(bmin, bmax, edge(p), kActionHeight * 0.5f, 1.0f);
-      }
-      if (button.done) {
-        fg = rgba(p.active);
-        icon_colour = fg;
-      }
-      icon(draw, button.icon, ImVec2(bmin.x + 8.0f, mid - kIcon * 0.5f), kIcon,
-           faded(icon_colour, alpha));
-      const float tx = bmin.x + 8.0f + kIcon + 5.0f;
-      if (button.armed) {
-        draw->AddText(semibold, css(kActionPx), ImVec2(tx, mid - css(kActionPx) * 0.5f),
-                      faded(fg, alpha), gui::tr(button.label).c_str());
-      } else {
-        text(draw, semibold, css(kActionPx), ImVec2(tx, mid - css(kActionPx) * 0.5f), fg,
-             button.label, p, alpha);
-      }
-      by += kActionHeight + 2.0f;
-    }
-    menu_width = width;
-    y = max.y;
+  const MenuPanel panel = draw_menu_panel(draw, session, p, right, bar_max.y + kGap, true);
+  *widest = std::max({*widest, bar_width, panel.width});
+  return Bar{open ? panel.bottom : bar_max.y, bar_width};
+}
+
+// The bar as a row across the screen, with the menu beside it, so opening the
+// menu never changes the height of anything under it.
+Bar draw_bar_horizontal(ImDrawList *draw, HudSession &session, const Palette &p, float right,
+                        float top, float *widest) {
+  ImFont *bold = g.face->bold;
+  const bool open = session.menu().open();
+  const bool reachable = session.reachable();
+  const std::string title =
+      session.callsign().empty() ? "zoal-atc" : session.callsign();
+  const std::string warn = tr("CONSOLE UNREACHABLE");
+  // The flight number stays on the bar with the menu open: it is what the
+  // pilot reads to know whose calls the buttons make.
+  float bar_width = 11.0f + kLed + 8.0f + kHandle + 3.0f;
+  bar_width += tracked_width(bold, css(kTitlePx), title, kTitleTracking) + 8.0f;
+  // The radio's annunciators, as a COM radio shows them (x-z7a/atc#1143):
+  // RX while a voice is on the channel the pilot transmits on, TX while the
+  // microphone is open. Dim when out.
+  const float annunciator = tracked_width(bold, css(kWarnPx), "RX", kWarnTracking);
+  bar_width += (annunciator + 6.0f) * 2.0f + 2.0f;
+  if (!open && !reachable) {
+    bar_width += tracked_width(bold, css(kWarnPx), warn, kWarnTracking) + 8.0f;
   }
-  widest = std::max({widest, bar_width, menu_width});
+
+  const ImVec2 bar_min(right - bar_width, top);
+  const ImVec2 bar_max(right, top + kBarHeight);
+  draw->AddRectFilled(bar_min, bar_max, glass(p), kBarRadius);
+  draw->AddRect(bar_min, bar_max, edge(p), kBarRadius, 1.0f);
+  const float mid = top + kBarHeight * 0.5f;
+  float x = bar_min.x + 11.0f;
+  const unsigned led = reachable ? p.active : p.warn;
+  draw->AddCircleFilled(ImVec2(x + kLed * 0.5f, mid), kLed * 1.1f, rgba(led, 0.25f));
+  draw->AddCircleFilled(ImVec2(x + kLed * 0.5f, mid), kLed * 0.5f, rgba(led));
+  x += kLed + 8.0f;
+  tracked_text(draw, bold, css(kTitlePx), ImVec2(x, mid - css(kTitlePx) * 0.5f),
+               rgba(p.text), title, p, kTitleTracking);
+  x += tracked_width(bold, css(kTitlePx), title, kTitleTracking) + 8.0f;
+  for (const auto &[label, lit, ink] :
+       {std::tuple<const char *, bool, unsigned>{"RX", session.receiving(), p.active},
+        std::tuple<const char *, bool, unsigned>{"TX", session.transmitting(), p.danger}}) {
+    tracked_text(draw, bold, css(kWarnPx), ImVec2(x, mid - css(kWarnPx) * 0.5f),
+                 lit ? rgba(ink) : rgba(p.text_dim, 0.45f), label, p, kWarnTracking);
+    x += annunciator + 6.0f;
+  }
+  x += 2.0f;
+  if (!open && !reachable) {
+    tracked_text(draw, bold, css(kWarnPx), ImVec2(x, mid - css(kWarnPx) * 0.5f),
+                 rgba(p.warn), warn, p, kWarnTracking);
+    x += tracked_width(bold, css(kWarnPx), warn, kWarnTracking) + 8.0f;
+  }
+  {
+    // The bar, all but its handle, is what the HUD is dragged by: held, the
+    // window follows the mouse. A press that does not move is no drag.
+    bool hovered = false;
+    hit("drag", bar_min, ImVec2(std::max(1.0f, x - bar_min.x), kBarHeight), &hovered);
+    g.state->dragging = ImGui::IsItemActive();
+    if (hovered || g.state->dragging) {
+      ImGui::SetMouseCursor(ImGuiMouseCursor_ResizeAll);
+    }
+  }
+  {
+    const ImVec2 handle_min(x, mid - kHandle * 0.5f);
+    bool hovered = false;
+    if (hit("handle", handle_min, ImVec2(kHandle, kHandle), &hovered)) {
+      session.toggle_menu();
+    }
+    const ImVec2 centre(x + kHandle * 0.5f, mid);
+    if (hovered || open) {
+      draw->AddCircleFilled(centre, kHandle * 0.5f, rgba(p.accent, 0.16f));
+    }
+    draw->AddCircle(centre, kHandle * 0.5f, edge(p), 0, 1.0f);
+    const float size = 14.0f;
+    icon(draw, open ? Icon::close : Icon::menu,
+         ImVec2(centre.x - size * 0.5f, centre.y - size * 0.5f), size, rgba(p.accent));
+  }
+
+  // In the same row as the bar, to its left, so opening the menu never changes
+  // the height of anything under it.
+  const MenuPanel panel =
+      draw_menu_panel(draw, session, p, bar_min.x - kGap, top, false);
+  const float row_width = open ? bar_width + kGap + panel.width : bar_width;
+  *widest = std::max(*widest, row_width);
+  return Bar{bar_max.y, row_width};
+}
+
+// Whichever arrangement the pilot chose.
+Bar draw_bar(ImDrawList *draw, HudSession &session, const Palette &p, float right, float top,
+             float *widest) {
+  if (session.layout() == gui::HudLayout::horizontal) {
+    return draw_bar_horizontal(draw, session, p, right, top, widest);
+  }
+  return draw_bar_vertical(draw, session, p, right, top, widest);
+}
+
+void build(HudSession &session, std::int64_t wall, bool collapsed) {
+  const Palette &p = palette(session.theme());
+  ImFont *regular = g.face->regular;
+  ImFont *bold = g.face->bold;
+
+  ImGuiIO &io = ImGui::GetIO();
+  ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
+  ImGui::SetNextWindowSize(io.DisplaySize);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+  ImGui::Begin("zoal-atc HUD", nullptr,
+               ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground |
+                   ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
+                   ImGuiWindowFlags_NoScrollWithMouse |
+                   ImGuiWindowFlags_NoFocusOnAppearing |
+                   ImGuiWindowFlags_NoBringToFrontOnFocus);
+  ImDrawList *draw = ImGui::GetWindowDrawList();
+  g.state->typing_active = false;
+
+  // Everything hangs from the window's right edge, so the HUD hugs the
+  // screen's corner and grows leftward.
+  const float right = io.DisplaySize.x - kPad;
+  const float top = kPad;
+  float widest = 0.0f;
+
+  // ---- the bar, and the menu it opens ----
+  const Bar bar = draw_bar(draw, session, p, right, top, &widest);
+  float y = bar.bottom;
 
   // ---- the flight plan the console just filed ----
   y = plan_notice(draw, session, p, right, y, &widest);
@@ -942,7 +1302,7 @@ void build(HudSession &session, std::int64_t wall, bool collapsed) {
 
   // ---- a line to type a call in, as wide as the strip under it ----
   if (session.shows_typing()) {
-    y = typing_line(draw, p, right, y, bar_width, &widest, session.may_key_up());
+    y = typing_line(draw, p, right, y, bar.row_width, &widest, session.may_key_up());
   }
 
   // ---- the calls a pilot can make by pressing a button ----

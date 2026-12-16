@@ -173,6 +173,17 @@ const Row kRows[] = {
     {"Fixed", "Fijo", "Fixe", "Fisso"},
     {"Minimized", "Minimizado", "Réduit", "Ridotto"},
     {"Move back to the corner", "Volver a la esquina", "Remettre dans le coin", "Riporta nell'angolo"},
+    {"Layout", "Disposición", "Disposition", "Layout"},
+    {"Vertical", "Vertical", "Vertical", "Verticale"},
+    {"Horizontal", "Horizontal", "Horizontal", "Orizzontale"},
+    {"Vertical stacks the calls and the menu down the side. Horizontal runs them across the "
+     "screen in rows, the way the HUD was laid out before.",
+     "Vertical apila las llamadas y el menú por el lateral. Horizontal los pone en filas a lo "
+     "ancho de la pantalla, como antes.",
+     "Vertical empile les appels et le menu sur le côté. Horizontal les met en lignes sur toute "
+     "la largeur de l'écran, comme avant.",
+     "Vertical impila chiamate e menu sul lato. Orizzontale li mette in righe per tutta la "
+     "larghezza dello schermo, come prima."},
     {"Fixed shows the whole HUD all the time. Minimized shows only its bar, and opens while you "
      "point at it and for a while after a controller calls you. Either way, drag the bar to put "
      "the HUD anywhere on the screen.",

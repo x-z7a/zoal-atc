@@ -647,6 +647,9 @@ void HudSession::on_settings_changed(const std::string &payload_json) {
   if (const auto mode = top_string(payload_json, "hudMode")) {
     mode_ = hud_mode_from_name(*mode);
   }
+  if (const auto layout = top_string(payload_json, "hudLayout")) {
+    layout_ = hud_layout_from_name(*layout);
+  }
   // A margin that is not a small whole number is ignored rather than trusted:
   // hud_rect clamps whatever is left onto the screen.
   const auto margin = [&](const char *key, int *out) {

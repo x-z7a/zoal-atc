@@ -57,6 +57,8 @@ bool g_hud_overheard = true;
 // The HUD fixed or minimized, and the corner it hangs from, as margins off the
 // screen's top right; the defaults until the pilot drags it.
 std::string g_hud_mode = "fixed";
+// Which way the HUD lays its own widgets out: vertical, or the older horizontal.
+std::string g_hud_layout = "vertical";
 unsigned long long g_hud_right = zoal_atc::gui::kDefaultMarginRight;
 unsigned long long g_hud_top = zoal_atc::gui::kDefaultMarginTop;
 
@@ -124,6 +126,7 @@ std::string settings_json() {
       << R"(,"hudTranscript":)" << (g_hud_transcript ? "true" : "false")
       << R"(,"hudOverheard":)" << (g_hud_overheard ? "true" : "false")
       << R"(,"hudMode":")" << g_hud_mode << R"(")"
+      << R"(,"hudLayout":")" << g_hud_layout << R"(")"
       << R"(,"hudRight":)" << g_hud_right
       << R"(,"hudTop":)" << g_hud_top
       << R"(,"logbookKeep":)" << g_logbook_keep
@@ -161,6 +164,8 @@ void load_call_settings(const std::string &text) {
   g_hud_overheard = config_value(text, "hud_overheard").value_or("true") != "false";
   g_hud_mode = zoal_atc::gui::hud_mode_name(
       zoal_atc::gui::hud_mode_from_name(config_value(text, "hud_mode").value_or("")));
+  g_hud_layout = zoal_atc::gui::hud_layout_name(
+      zoal_atc::gui::hud_layout_from_name(config_value(text, "hud_layout").value_or("")));
   const auto margin = [&](const char *key, unsigned long long fallback) {
     if (const auto value = config_value(text, key)) {
       char *end = nullptr;
@@ -309,6 +314,18 @@ LocalAnswer save_settings(const std::string &payload_json) {
     }
     g_hud_mode = mode;
     zoal_atc::xplane::hud_settings_changed(R"({"hudMode":")" + mode + R"("})");
+  }
+  if (const auto hud_layout = json::json_string_field(payload_json, "hudLayout")) {
+    const std::string layout =
+        zoal_atc::gui::hud_layout_name(zoal_atc::gui::hud_layout_from_name(*hud_layout));
+    if (layout != *hud_layout) {
+      return refused("unknown HUD layout: " + *hud_layout);
+    }
+    if (auto failed = save("hud_layout", layout)) {
+      return *failed;
+    }
+    g_hud_layout = layout;
+    zoal_atc::xplane::hud_settings_changed(R"({"hudLayout":")" + layout + R"("})");
   }
   // Where the HUD was dragged to, saved by the HUD when it is let go, or put
   // back by the panel. Either may come alone; both go in one write.
