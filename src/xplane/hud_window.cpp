@@ -49,6 +49,18 @@ struct Hud {
     std::intptr_t what = 0;
   };
   std::vector<MenuCommand> menu_commands;
+  // X-Plane's own hat and view commands, taken over while the menu button is
+  // held. Boxed so the address handed to X-Plane as the refcon never moves.
+  struct HatTap {
+    XPLMCommandRef ref = nullptr;
+    // -1 up, +1 down, 0 a direction the menu has no use for (left, right).
+    int step = 0;
+    // Whether the press that is going on was let through to X-Plane, so its
+    // repeats and its release are let through too, and a view that began
+    // to pan before the menu was held is not left panning.
+    bool passed = true;
+  };
+  std::vector<std::unique_ptr<HatTap>> hat_taps;
   XPLMDataRef ui_scale = nullptr;
   // What the drawing remembers between frames and the presses it recorded.
   ui::HudViewState view;
@@ -194,6 +206,75 @@ void create_menu_command(const char *name, const char *description, std::intptr_
   g_hud->menu_commands.push_back(Hud::MenuCommand{ref, what});
 }
 
+// The hat switch. While the menu button is held, the hat's up and down move the
+// light and X-Plane does not see them, so the view stays where it is; left and
+// right are swallowed too, so the view does not wander sideways. With the
+// button up, every one of them goes straight on to X-Plane. A hat can be set to
+// any of several commands, so all the usual ones are taken; those the sim does
+// not have are skipped.
+int hat_handler(XPLMCommandRef, XPLMCommandPhase phase, void *refcon) {
+  Hud::HatTap &tap = *static_cast<Hud::HatTap *>(refcon);
+  if (phase == xplm_CommandBegin) {
+    const bool menu_held = g_hud && g_hud->window->visible() &&
+                           g_hud->session->picking() && g_hud->session->pick_held();
+    tap.passed = !menu_held;
+    if (menu_held && tap.step != 0) {
+      g_hud->session->pick_move(tap.step, steady_now());
+    }
+  }
+  return tap.passed ? 1 : 0;
+}
+
+void tap_hat_commands() {
+  struct Wanted {
+    const char *name;
+    int step;
+  };
+  static const Wanted wanted[] = {
+      {"sim/general/hat_switch_up", -1},
+      {"sim/general/hat_switch_down", 1},
+      {"sim/general/hat_switch_left", 0},
+      {"sim/general/hat_switch_right", 0},
+      {"sim/general/hat_switch_up_left", -1},
+      {"sim/general/hat_switch_up_right", -1},
+      {"sim/general/hat_switch_down_left", 1},
+      {"sim/general/hat_switch_down_right", 1},
+      {"sim/general/up", -1},
+      {"sim/general/down", 1},
+      {"sim/general/left", 0},
+      {"sim/general/right", 0},
+      {"sim/general/rot_up", -1},
+      {"sim/general/rot_down", 1},
+      {"sim/general/rot_left", 0},
+      {"sim/general/rot_right", 0},
+      {"sim/general/rot_up_fast", -1},
+      {"sim/general/rot_down_fast", 1},
+      {"sim/general/rot_left_fast", 0},
+      {"sim/general/rot_right_fast", 0},
+      {"sim/general/tilt_up", -1},
+      {"sim/general/tilt_down", 1},
+      {"sim/general/tilt_up_fast", -1},
+      {"sim/general/tilt_down_fast", 1},
+      {"sim/general/pan_left", 0},
+      {"sim/general/pan_right", 0},
+      {"sim/general/pan_left_fast", 0},
+      {"sim/general/pan_right_fast", 0},
+      {"sim/view/chase_up", -1},
+      {"sim/view/chase_down", 1},
+  };
+  for (const Wanted &item : wanted) {
+    XPLMCommandRef ref = XPLMFindCommand(item.name);
+    if (!ref) {
+      continue;
+    }
+    auto tap = std::make_unique<Hud::HatTap>();
+    tap->ref = ref;
+    tap->step = item.step;
+    XPLMRegisterCommandHandler(ref, hat_handler, 1, tap.get());
+    g_hud->hat_taps.push_back(std::move(tap));
+  }
+}
+
 std::filesystem::path plugin_fonts_dir() {
   char binary[1024] = {};
   XPLMGetPluginInfo(XPLMGetMyID(), nullptr, binary, nullptr, nullptr);
@@ -261,6 +342,7 @@ void start_hud(gui::GuiBridge &bridge,
                       kMenuHold);
   create_menu_command(kHudMenuUpCommand, "zoal-atc: Call menu, up", kMenuUp);
   create_menu_command(kHudMenuDownCommand, "zoal-atc: Call menu, down", kMenuDown);
+  tap_hat_commands();
   // Up from the start: the HUD is how ATC is heard with the panel closed,
   // which is most of a flight.
   set_shown(true);
@@ -278,6 +360,9 @@ void stop_hud() {
   for (const Hud::MenuCommand &command : g_hud->menu_commands) {
     XPLMUnregisterCommandHandler(command.ref, menu_handler, 1,
                                  reinterpret_cast<void *>(command.what));
+  }
+  for (const std::unique_ptr<Hud::HatTap> &tap : g_hud->hat_taps) {
+    XPLMUnregisterCommandHandler(tap->ref, hat_handler, 1, tap.get());
   }
   g_hud->session->detach();
   g_hud->window.reset();

@@ -32,7 +32,11 @@ on the hosted console, or on your own hardware if you run one yourself (see
    - optionally `zoal_atc/hud_toggle` — toggle the radio HUD
    - optionally, to choose calls without the mouse: `zoal_atc/menu` (hold it
      to show the call menu, let go to make the lit call) with `zoal_atc/menu_up`
-     and `zoal_atc/menu_down` to move the light
+     and `zoal_atc/menu_down` to move the light. The joystick hat's up and
+     down move the light too while the menu button is held, with no need to
+     bind anything: the plugin takes the hat's view commands (`hat_switch_*`,
+     `rot_*`, `tilt_*`, `pan_*`) for as long as the button is down, so the view
+     does not move
 4. Open the panel with **Plugins → zoal-atc → Toggle Panel**. The HUD is shown at
    the top right of the screen; toggle it from **Plugins → zoal-atc → Toggle HUD**.
 
