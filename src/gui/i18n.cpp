@@ -379,6 +379,7 @@ const Row kRows[] = {
     {"Reload plan", "Recargar plan", "Recharger le plan", "Ricarica piano"},
     {"Started", "Iniciado", "Commencé", "Iniziato"},
     {"Open panel", "Abrir panel", "Ouvrir le panneau", "Apri pannello"},
+    {"No action", "Ninguna acción", "Aucune action", "Nessuna azione"},
     {"Type a call, Enter to send", "Escriba una llamada, Intro para enviar", "Tapez un appel, Entrée pour envoyer",
      "Scrivi una chiamata, Invio per inviare"},
     {"CONSOLE UNREACHABLE", "CONSOLA INACCESIBLE", "CONSOLE INJOIGNABLE", "CONSOLE IRRAGGIUNGIBILE"},

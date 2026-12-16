@@ -737,6 +737,227 @@ void a_choice_opens_and_its_option_is_the_call() {
   expect_true(rig.hud.open_choice() == nullptr, "and the choice closes");
 }
 
+// --- the call menu, walked with buttons --------------------------------------
+
+// The pilot_call frame the console was just sent, or empty.
+std::string sent_call(Rig &rig) {
+  std::string frame;
+  for (const auto &item : rig.sent()) {
+    if (item.what == "pilot_call") {
+      frame = item.frame;
+    }
+  }
+  return frame;
+}
+
+// A rig on Ground, whose menu is [tune Tower, Read back, Taxi, No action].
+void on_ground(Rig &rig) {
+  rig.bring_up();
+  rig.hud.set_radio(1, kGround, 0);
+  rig.bridge.on_socket_frame(gui_event("pilot_menu", ground_menu(1, true)), 0);
+  rig.hud.pump(0, kWall);
+  rig.sent();
+}
+
+// A rig on a Center whose one item is a choice of two levels.
+void on_center(Rig &rig) {
+  rig.bring_up();
+  rig.hud.set_radio(1, kGround, 0);
+  rig.bridge.on_socket_frame(
+      gui_event("pilot_menu",
+                R"({"frequencyHz":121900000,"role":"center","station":"CZUL","revision":1,)"
+                R"("items":[{"key":"level","label":"Altitude","options":[)"
+                R"({"key":"level:27000","label":"FL270","sentence":"Montreal, AC21, request FL270"},)"
+                R"({"key":"level:25000","label":"FL250","sentence":"Montreal, AC21, request FL250"}]}]})"),
+      0);
+  rig.hud.pump(0, kWall);
+  rig.sent();
+}
+
+void the_call_menu_lists_the_strip_and_ends_with_no_action() {
+  Rig rig;
+  on_ground(rig);
+  const std::vector<HudPick> entries = rig.hud.pick_entries();
+  expect_true(entries.size() == 4, "four entries");
+  if (entries.size() == 4) {
+    expect_str(entries[0].key, kHudPickNext, "the tuning shortcut first");
+    expect_str(entries[0].label, "118.800", "named by its frequency");
+    expect_str(entries[1].key, "readback:abc", "then the readback");
+    expect_true(entries[1].readback, "which is the readback");
+    expect_str(entries[2].key, "taxi_departure", "then the calls");
+    expect_str(entries[3].key, kHudPickNone, "and No action last");
+  }
+  expect_true(!rig.hud.picking(), "closed until opened");
+  expect_str(rig.hud.pick_lit(), "", "nothing lit while closed");
+}
+
+void the_menu_opens_on_no_action_and_the_light_walks_round() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  expect_true(rig.hud.picking(), "opens");
+  expect_true(rig.hud.pick_held(), "while the button is down");
+  expect_str(rig.hud.pick_lit(), kHudPickNone, "on No action, whatever is offered");
+  rig.hud.pick_move(1, 1'100);
+  expect_str(rig.hud.pick_lit(), kHudPickNext, "down round to the first entry");
+  rig.hud.pick_move(1, 1'200);
+  expect_str(rig.hud.pick_lit(), "readback:abc", "down");
+  rig.hud.pick_move(1, 1'300);
+  expect_str(rig.hud.pick_lit(), "taxi_departure", "down");
+  rig.hud.pick_move(1, 1'400);
+  expect_str(rig.hud.pick_lit(), kHudPickNone, "down to No action");
+  rig.hud.pick_move(-1, 1'500);
+  expect_str(rig.hud.pick_lit(), "taxi_departure", "up round to the last call");
+  rig.hud.pick_select(1'600, kWall);
+  rig.sent();
+  rig.hud.pick_open(2'000);
+  expect_str(rig.hud.pick_lit(), kHudPickNone, "every press starts on No action");
+}
+
+void letting_go_on_no_action_does_nothing() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_select(1'100, kWall);
+  expect_true(sent_call(rig).empty(), "a press with no step is no call");
+  expect_true(!rig.hud.picking(), "and the menu is gone");
+  expect_true(!rig.hud.pick_held(), "button up");
+}
+
+void letting_go_on_a_call_makes_it() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_move(-1, 1'100);
+  expect_str(rig.hud.pick_lit(), "taxi_departure", "up from No action is the last call");
+  rig.hud.pick_select(1'200, kWall);
+  const std::string frame = sent_call(rig);
+  expect_true(frame.find("taxi_departure") != std::string::npos, "the lit call went to the console");
+  expect_true(!rig.hud.picking(), "and the menu shut");
+  expect_true(rig.hud.call_in_flight("taxi_departure"), "as a press does");
+}
+
+void letting_go_on_the_tuning_shortcut_tunes_the_radio() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_move(1, 1'100);
+  expect_str(rig.hud.pick_lit(), kHudPickNext, "the shortcut is lit");
+  rig.hud.pick_select(1'200, kWall);
+  expect_true(rig.tunes.size() == 1, "tuned once");
+  if (!rig.tunes.empty()) {
+    expect_true(rig.tunes.front().find("118.800") != std::string::npos, "to Tower");
+  }
+  expect_true(!rig.hud.picking(), "shut");
+}
+
+void a_choice_opens_its_options_and_the_next_press_carries_on() {
+  Rig rig;
+  on_center(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_move(-1, 1'100);
+  expect_str(rig.hud.pick_lit(), "level", "the choice is lit");
+  rig.hud.pick_select(1'200, kWall);
+  expect_true(sent_call(rig).empty(), "a choice is not a call");
+  expect_true(rig.hud.open_choice() != nullptr, "its options open");
+  expect_true(rig.hud.picking() && !rig.hud.pick_held(), "the menu waits, button up");
+  const std::vector<HudPick> entries = rig.hud.pick_entries();
+  expect_true(entries.size() == 3 && entries.back().key == kHudPickNone, "two options and No action");
+  rig.hud.pick_open(1'300);
+  expect_str(rig.hud.pick_lit(), kHudPickNone, "the next press starts on No action again");
+  rig.hud.pick_move(-1, 1'400);
+  expect_str(rig.hud.pick_lit(), "level:25000", "up is the last option");
+  rig.hud.pick_select(1'500, kWall);
+  expect_true(sent_call(rig).find("level:25000") != std::string::npos, "the option is the call");
+  expect_true(rig.hud.open_choice() == nullptr, "the choice closes");
+  expect_true(!rig.hud.picking(), "and the menu with it");
+}
+
+void no_action_in_a_choice_shuts_it_too() {
+  Rig rig;
+  on_center(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_move(-1, 1'100);
+  rig.hud.pick_select(1'200, kWall);
+  rig.hud.pick_open(1'300);
+  rig.hud.pick_select(1'400, kWall);
+  expect_true(sent_call(rig).empty(), "no call");
+  expect_true(rig.hud.open_choice() == nullptr, "the options close");
+  expect_true(!rig.hud.picking(), "and the menu");
+}
+
+void the_light_skips_calls_that_are_shut() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.press_call("taxi_departure", 1, kWall);
+  rig.sent();
+  rig.hud.pick_open(1'000);
+  rig.hud.pick_move(-1, 1'100);
+  expect_str(rig.hud.pick_lit(), "readback:abc", "up skips the call in flight");
+
+  Rig busy;
+  on_ground(busy);
+  busy.hud.set_may_key_up([] { return false; });
+  busy.hud.pick_open(1'000);
+  busy.hud.pick_move(1, 1'100);
+  expect_str(busy.hud.pick_lit(), kHudPickNext, "over a voice the tuning shortcut is open");
+  busy.hud.pick_move(1, 1'200);
+  expect_str(busy.hud.pick_lit(), kHudPickNone, "and then No action, the calls being shut");
+}
+
+void a_held_menu_stays_and_a_waiting_one_times_out() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.pump(1'000 + kHudPickIdleMs * 2, kWall);
+  expect_true(rig.hud.picking(), "held, it stays however long");
+  rig.hud.pick_select(1'000 + kHudPickIdleMs * 2 + 1, kWall);
+  expect_true(!rig.hud.picking(), "and goes with the button");
+
+  Rig waiting;
+  on_center(waiting);
+  waiting.hud.pick_open(1'000);
+  waiting.hud.pick_move(-1, 1'050);
+  waiting.hud.pick_select(1'100, kWall);
+  waiting.hud.pump(1'100 + kHudPickIdleMs - 1, kWall);
+  expect_true(waiting.hud.picking(), "a choice's options wait for the next press");
+  waiting.hud.pump(1'100 + kHudPickIdleMs, kWall);
+  expect_true(!waiting.hud.picking(), "but not for ever");
+  expect_true(waiting.hud.open_choice() == nullptr, "and go with the menu");
+}
+
+void a_menu_that_goes_shuts_the_call_menu() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.set_radio(1, kTower, 1'100);
+  rig.hud.pump(1'100, kWall);
+  expect_true(!rig.hud.picking(), "no menu on the new channel, nothing to choose");
+}
+
+void there_is_no_call_menu_without_a_menu() {
+  Rig rig;
+  rig.bring_up();
+  rig.hud.pick_open(1'000);
+  expect_true(!rig.hud.picking(), "nothing to open");
+  rig.hud.pick_move(1, 1'100);
+  rig.hud.pick_select(1'200, kWall);
+  expect_true(sent_call(rig).empty(), "and nothing sent");
+}
+
+void a_mouse_press_shuts_the_call_menu() {
+  Rig rig;
+  on_ground(rig);
+  rig.hud.pick_open(1'000);
+  rig.hud.press_call(kHudPickNone, 1'100, kWall);
+  expect_true(!rig.hud.picking(), "No action, clicked");
+  expect_true(sent_call(rig).empty(), "is not a call");
+  rig.hud.pick_open(1'200);
+  rig.hud.press_call("taxi_departure", 1'300, kWall);
+  expect_true(!rig.hud.picking(), "a call, clicked, shuts it as well");
+  expect_true(sent_call(rig).find("taxi_departure") != std::string::npos, "and goes");
+}
+
 // A call typed in the HUD goes as a typed turn, spoken in the pilot's voice
 // once the console takes it.
 void a_typed_call_is_sent_and_spoken() {
@@ -959,6 +1180,18 @@ int main() {
   a_voice_that_starts_before_its_line_shows_the_line_at_once();
   without_voices_a_reply_is_shown_at_once();
   a_choice_opens_and_its_option_is_the_call();
+  the_call_menu_lists_the_strip_and_ends_with_no_action();
+  the_menu_opens_on_no_action_and_the_light_walks_round();
+  letting_go_on_no_action_does_nothing();
+  letting_go_on_a_call_makes_it();
+  letting_go_on_the_tuning_shortcut_tunes_the_radio();
+  a_choice_opens_its_options_and_the_next_press_carries_on();
+  no_action_in_a_choice_shuts_it_too();
+  the_light_skips_calls_that_are_shut();
+  a_held_menu_stays_and_a_waiting_one_times_out();
+  a_menu_that_goes_shuts_the_call_menu();
+  there_is_no_call_menu_without_a_menu();
+  a_mouse_press_shuts_the_call_menu();
   a_typed_call_is_sent_and_spoken();
   the_typing_line_is_a_setting();
   the_transcript_is_a_setting();

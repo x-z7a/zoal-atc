@@ -20,6 +20,24 @@ constexpr std::size_t kMaxMessagesPerPump = 64;
 constexpr std::uint64_t kMenuRetryMs = 2'000;
 constexpr int kMenuRetries = 3;
 
+// The entry the light is on: the one with this key if it can still be
+// selected, otherwise the first that can, which is where a menu that changed
+// under the pilot leaves it. Null only when there are no entries at all
+// ("No action" can always be selected).
+const HudPick *lit_entry(const std::vector<HudPick> &entries, const std::string &key) {
+  for (const HudPick &entry : entries) {
+    if (entry.enabled && entry.key == key) {
+      return &entry;
+    }
+  }
+  for (const HudPick &entry : entries) {
+    if (entry.enabled) {
+      return &entry;
+    }
+  }
+  return nullptr;
+}
+
 // Top-level fields only: an envelope wraps a console payload with keys of its
 // own ("kind" in a comm_log entry), which must not answer for the envelope.
 std::optional<std::string> top_string(const std::string &json,
@@ -239,6 +257,7 @@ void HudSession::detach() {
   attached_ = false;
   menu_.set_ready(false);
   pending_.clear();
+  pick_cancel();
   bridge_.detach_panel(GuiView::hud);
 }
 
@@ -267,6 +286,14 @@ void HudSession::pump(std::uint64_t steady_ms, std::int64_t wall_ms) {
   if (plan_notice_.has_value() &&
       wall_ms - plan_notice_->shown_at_ms >= kHudPlanNoticeMs) {
     plan_notice_.reset();
+  }
+  if (picking_ && (pick_entries().empty() ||
+                   (!pick_held_ && steady_ms > pick_touched_ms_ &&
+                    steady_ms - pick_touched_ms_ >= kHudPickIdleMs))) {
+    // The menu went from under the pilot, or it was left up with nobody
+    // holding the button (a choice's options) and nobody chose: shut. A button
+    // that is still down keeps it, however long.
+    pick_cancel();
   }
   if (attached_ && reachable_ && auto_readback_) {
     // A readback held back for a busy channel goes once it is clear.
@@ -343,6 +370,11 @@ void HudSession::ask_for_menu(std::uint64_t steady_ms) {
 
 void HudSession::press_call(const std::string &key, std::uint64_t steady_ms,
                             std::int64_t) {
+  if (key == kHudPickNone) {
+    // "No action", pressed with the mouse.
+    pick_cancel();
+    return;
+  }
   const HudCallMenu *menu = calls();
   const HudCallItem *item = menu == nullptr ? nullptr : menu->find(key);
   if (item == nullptr || in_flight_.count(key) > 0) {
@@ -358,6 +390,9 @@ void HudSession::press_call(const std::string &key, std::uint64_t steady_ms,
     return;
   }
   open_choice_.clear();
+  picking_ = false;
+  pick_held_ = false;
+  pick_key_.clear();
   call_error_.clear();
   const std::string request =
       R"({"action":"pilot_call","payload":{"key":")" +
@@ -391,6 +426,115 @@ const HudCallItem *HudSession::open_choice() const {
   const HudCallMenu *menu = calls();
   const HudCallItem *item = menu == nullptr ? nullptr : menu->find(open_choice_);
   return item != nullptr && !item->options.empty() ? item : nullptr;
+}
+
+std::vector<HudPick> HudSession::pick_entries() const {
+  std::vector<HudPick> entries;
+  const HudCallMenu *menu = calls();
+  // A call is keying up, so it is shut while another voice is on the channel
+  // (x-z7a/atc#1143), and while it is in flight; the strip dims the same ones.
+  const bool free_to_call = may_key_up();
+  if (const HudCallItem *open = open_choice()) {
+    for (const HudCallItem &option : open->options) {
+      entries.push_back(
+          HudPick{option.key, option.label, free_to_call && !call_in_flight(option.key), false, false});
+    }
+  } else if (menu != nullptr) {
+    if (menu->next_frequency_hz != 0 && menu->next_frequency_hz != active_hz_) {
+      entries.push_back(HudPick{kHudPickNext, format_mhz(menu->next_frequency_hz), true, false, false});
+    }
+    for (const HudCallItem &item : menu->items) {
+      entries.push_back(HudPick{item.key, item.label, free_to_call && !call_in_flight(item.key),
+                                !item.options.empty(), item.readback});
+    }
+  }
+  if (!entries.empty()) {
+    entries.push_back(HudPick{kHudPickNone, "No action", true, false, false});
+  }
+  return entries;
+}
+
+std::string HudSession::pick_lit() const {
+  if (!picking_) {
+    return std::string();
+  }
+  const std::vector<HudPick> entries = pick_entries();
+  const HudPick *lit = lit_entry(entries, pick_key_);
+  return lit == nullptr ? std::string() : lit->key;
+}
+
+void HudSession::pick_open(std::uint64_t steady_ms) {
+  if (pick_entries().empty()) {
+    // Nothing to choose from: no menu to open.
+    return;
+  }
+  picking_ = true;
+  pick_held_ = true;
+  // Nothing is chosen until the pilot moves the light: a press and a release
+  // with no step between is no call.
+  pick_key_ = kHudPickNone;
+  pick_touched_ms_ = steady_ms;
+}
+
+void HudSession::pick_move(int step, std::uint64_t steady_ms) {
+  if (!picking_ || step == 0) {
+    return;
+  }
+  const std::vector<HudPick> entries = pick_entries();
+  const HudPick *lit = lit_entry(entries, pick_key_);
+  if (lit == nullptr) {
+    // The menu went altogether.
+    pick_cancel();
+    return;
+  }
+  const std::size_t count = entries.size();
+  const std::size_t at = static_cast<std::size_t>(lit - entries.data());
+  for (std::size_t i = 1; i <= count; ++i) {
+    const std::size_t next = step > 0 ? (at + i) % count : (at + count - i % count) % count;
+    if (entries[next].enabled) {
+      pick_key_ = entries[next].key;
+      break;
+    }
+  }
+  pick_touched_ms_ = steady_ms;
+}
+
+void HudSession::pick_select(std::uint64_t steady_ms, std::int64_t wall_ms) {
+  pick_held_ = false;
+  if (!picking_) {
+    return;
+  }
+  const std::vector<HudPick> entries = pick_entries();
+  const HudPick *lit = lit_entry(entries, pick_key_);
+  if (lit == nullptr || lit->key == kHudPickNone) {
+    pick_cancel();
+    return;
+  }
+  const std::string key = lit->key;
+  const bool choice = lit->choice;
+  pick_touched_ms_ = steady_ms;
+  if (key == kHudPickNext) {
+    press_next_frequency(steady_ms);
+    pick_cancel();
+    return;
+  }
+  // A call closes the menu itself (press_call). A choice opens its options,
+  // which are the entries now, and the menu waits for the next press.
+  press_call(key, steady_ms, wall_ms);
+  if (choice) {
+    pick_key_ = kHudPickNone;
+  }
+}
+
+void HudSession::pick_cancel() {
+  const bool was_picking = picking_;
+  picking_ = false;
+  pick_held_ = false;
+  pick_key_.clear();
+  if (was_picking) {
+    // The options a choice showed go with the menu.
+    open_choice_.clear();
+  }
 }
 
 void HudSession::submit_text(const std::string &text, std::uint64_t steady_ms) {

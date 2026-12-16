@@ -30,6 +30,9 @@ on the hosted console, or on your own hardware if you run one yourself (see
    - `zoal_atc/ptt` — "zoal-atc: Push-to-Talk" (hold to transmit)
    - optionally `zoal_atc/gui_toggle` — toggle the radio panel
    - optionally `zoal_atc/hud_toggle` — toggle the radio HUD
+   - optionally, to choose calls without the mouse: `zoal_atc/menu` (hold it
+     to show the call menu, let go to make the lit call) with `zoal_atc/menu_up`
+     and `zoal_atc/menu_down` to move the light
 4. Open the panel with **Plugins → zoal-atc → Toggle Panel**. The HUD is shown at
    the top right of the screen; toggle it from **Plugins → zoal-atc → Toggle HUD**.
 

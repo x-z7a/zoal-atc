@@ -24,6 +24,14 @@ namespace zoal_atc::xplane {
 // The HUD's toggle command. The plugin's menu finds it by this name.
 inline constexpr const char *kHudCommandName = "zoal_atc/hud_toggle";
 
+// The call menu, worked without the mouse (hud_session.hpp, "the call menu,
+// walked with buttons"). Bound in X-Plane to keys or joystick buttons. The menu
+// command is held like push-to-talk: the menu is up while it is down, and
+// letting go makes the lit entry; up and down move the light meanwhile.
+inline constexpr const char *kHudMenuCommand = "zoal_atc/menu";
+inline constexpr const char *kHudMenuUpCommand = "zoal_atc/menu_up";
+inline constexpr const char *kHudMenuDownCommand = "zoal_atc/menu_down";
+
 // What the HUD needs from the cockpit for calls made by button
 // (atc docs/architecture/pilot-menu.md). Each is optional; the HUD draws no
 // call buttons without `radio`.
@@ -74,6 +82,7 @@ void hud_reply_spoken(const std::string &text);
 
 // The microphone opened or closed: the HUD's TX annunciator.
 void hud_transmitting(bool on);
+
 
 } // namespace zoal_atc::xplane
 

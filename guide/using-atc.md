@@ -26,6 +26,17 @@ Hold the push-to-talk key, speak, let go.
 - If the plugin mishears you, the panel's radio log shows exactly what it
   heard.
 
+### The call menu on a button
+
+To choose a call without the mouse, hold the **menu** button
+(`zoal_atc/menu`) as you would push-to-talk. The HUD's call menu stays up while
+you hold it, with **No action** lit. **Menu up** and **menu down**
+(`zoal_atc/menu_up`, `zoal_atc/menu_down`) move the light, and letting go of the
+menu button makes the lit call. Let go on **No action** and nothing is sent, so
+a press that moves nothing is harmless. A choice such as an altitude shows its
+options when you let go on it; hold the button again to pick one. The menu only
+works while the HUD is showing.
+
 ### Typing
 
 Type a call instead of speaking it:

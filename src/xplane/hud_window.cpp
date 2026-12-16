@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -42,6 +43,12 @@ struct Hud {
   // Inter, or Roboto without it; the panel is set in the same.
   ui::Typeface face;
   XPLMCommandRef command = nullptr;
+  // The call menu's four commands, and what each does (its refcon).
+  struct MenuCommand {
+    XPLMCommandRef ref = nullptr;
+    std::intptr_t what = 0;
+  };
+  std::vector<MenuCommand> menu_commands;
   XPLMDataRef ui_scale = nullptr;
   // What the drawing remembers between frames and the presses it recorded.
   ui::HudViewState view;
@@ -135,6 +142,9 @@ void drag(std::uint64_t steady) {
 void set_shown(bool shown) {
   if (shown) {
     place();
+  } else {
+    // A menu nobody can see is not left open to be selected from blind.
+    g_hud->session->pick_cancel();
   }
   g_hud->window->set_visible(shown);
   g_hud->session->set_visible(shown, steady_now());
@@ -145,6 +155,43 @@ int toggle_handler(XPLMCommandRef, XPLMCommandPhase phase, void *) {
     set_shown(!g_hud->window->visible());
   }
   return 1;
+}
+
+// --- the call menu -----------------------------------------------------------
+
+// What a menu command does, carried in its refcon: the steps of up and down,
+// and the button that is held.
+constexpr std::intptr_t kMenuUp = -1;
+constexpr std::intptr_t kMenuDown = 1;
+constexpr std::intptr_t kMenuHold = 2;
+
+// The menu button works like push-to-talk: down opens the menu with "No action"
+// lit, up makes whatever is lit. Up and down take one step a press: the key
+// repeat (xplm_CommandContinue) is not a second press, so a held button does
+// not run the light off the end of the menu. All three do nothing while the HUD
+// is hidden, so a call is never made from a menu nobody sees.
+int menu_handler(XPLMCommandRef, XPLMCommandPhase phase, void *refcon) {
+  if (!g_hud || !g_hud->window->visible()) {
+    return 1;
+  }
+  HudSession &session = *g_hud->session;
+  const std::intptr_t what = reinterpret_cast<std::intptr_t>(refcon);
+  if (what == kMenuHold) {
+    if (phase == xplm_CommandBegin) {
+      session.pick_open(steady_now());
+    } else if (phase == xplm_CommandEnd) {
+      session.pick_select(steady_now(), wall_now());
+    }
+  } else if (phase == xplm_CommandBegin) {
+    session.pick_move(static_cast<int>(what), steady_now());
+  }
+  return 1;
+}
+
+void create_menu_command(const char *name, const char *description, std::intptr_t what) {
+  XPLMCommandRef ref = XPLMCreateCommand(name, description);
+  XPLMRegisterCommandHandler(ref, menu_handler, 1, reinterpret_cast<void *>(what));
+  g_hud->menu_commands.push_back(Hud::MenuCommand{ref, what});
 }
 
 std::filesystem::path plugin_fonts_dir() {
@@ -210,6 +257,10 @@ void start_hud(gui::GuiBridge &bridge,
   g_hud->command =
       XPLMCreateCommand(kHudCommandName, "zoal-atc: Toggle the radio HUD");
   XPLMRegisterCommandHandler(g_hud->command, toggle_handler, 1, nullptr);
+  create_menu_command(kHudMenuCommand, "zoal-atc: Call menu (hold, release to select)",
+                      kMenuHold);
+  create_menu_command(kHudMenuUpCommand, "zoal-atc: Call menu, up", kMenuUp);
+  create_menu_command(kHudMenuDownCommand, "zoal-atc: Call menu, down", kMenuDown);
   // Up from the start: the HUD is how ATC is heard with the panel closed,
   // which is most of a flight.
   set_shown(true);
@@ -223,6 +274,10 @@ void stop_hud() {
   }
   if (g_hud->command) {
     XPLMUnregisterCommandHandler(g_hud->command, toggle_handler, 1, nullptr);
+  }
+  for (const Hud::MenuCommand &command : g_hud->menu_commands) {
+    XPLMUnregisterCommandHandler(command.ref, menu_handler, 1,
+                                 reinterpret_cast<void *>(command.what));
   }
   g_hud->session->detach();
   g_hud->window.reset();
@@ -273,7 +328,8 @@ void tick_hud() {
   // Minimized, the HUD is its bar until the pilot points at it or a
   // controller calls them; anything they are in the middle of keeps it open.
   const bool held = session.menu().open() || session.open_choice() != nullptr ||
-                    g_hud->view.typing_active || g_hud->view.dragging;
+                    session.picking() || g_hud->view.typing_active ||
+                    g_hud->view.dragging;
   g_hud->collapsed = !g_hud->reveal.open(session.mode(), wall, g_hud->view.hovered,
                                          held, gui::hud_newest_call_ms(session.feed()));
   // Text is rasterized for the screen's real density: X-Plane reports its UI

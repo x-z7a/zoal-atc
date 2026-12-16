@@ -24,6 +24,9 @@ struct HudViewState {
   float strip_width = 0.0f;
   // How far the call strip is scrolled, in boxels.
   float strip_scroll = 0.0f;
+  // The entry the call menu's light was on last frame, so the strip scrolls to
+  // it when it moves.
+  std::string lit_seen;
   // The pilot is holding the bar, to drag the HUD somewhere else. The window
   // moves it, by the mouse's global position: the HUD's own coordinates move
   // with it.
