@@ -195,6 +195,24 @@ them, away from you, so you can tell them from the airport's own taxiway
 lights. `taxi_lights_pulse` in `zoal_atc.cfg` sets how fast, in lights a
 second (`20` by default, `off` for steady greens).
 
+### Taking a wrong turn
+
+Ground watches that you taxi the way you were sent.
+
+- **On the wrong taxiway, or going back along the right one**, you are told where
+  you are and given a route from there: *"you are off your route on Charlie, taxi to
+  runway 32 via Charlie, Delta, hold short of runway 32"*. Keep rolling and read it
+  back like any other taxi. If there is no way on ahead, the route starts behind you
+  and how you turn round is up to you.
+- **Off your route and heading for a runway**, you are told to stop: *"hold
+  position, hold short of runway 25"*. Stop first, then read it back. The way on
+  follows once you have stopped.
+- **If you notice first**, say so: *"Ground, Delta 123, we missed our turn"*. You get
+  a route from where you are.
+
+Another way round to the same place along the same taxiways is not a wrong turn, and
+nobody says anything. Nor do they on a ramp, or on pavement the scenery gives no name.
+
 ### Asking for an approach
 
 Name the one you want: *"request RNAV Zulu runway 23"*, or press its button.
