@@ -27,8 +27,6 @@ struct HudViewState {
   // The entry the call menu's light was on last frame, so the strip scrolls to
   // it when it moves.
   std::string lit_seen;
-  // How big the HUD is drawn against its design size (hud_scale in zoal_atc.cfg).
-  float scale = 1.0f;
   // The pilot is holding the bar, to drag the HUD somewhere else. The window
   // moves it, by the mouse's global position: the HUD's own coordinates move
   // with it.

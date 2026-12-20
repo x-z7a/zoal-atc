@@ -70,6 +70,11 @@ public:
   void set_framebuffer_scale(float scale);
   float framebuffer_scale() const { return framebuffer_scale_; }
 
+  // How many times bigger than ImGui's layout the window is drawn. ImGui lays
+  // out in its own boxels; the window, the mouse and the drawing are scaled.
+  void set_zoom(float zoom);
+  float zoom() const { return zoom_; }
+
 private:
   static void draw_cb(XPLMWindowID, void *refcon);
   static int click_cb(XPLMWindowID, int x, int y, XPLMMouseStatus status,
@@ -100,6 +105,7 @@ private:
   bool releasing_focus_ = false;
   float last_time_ = 0.0f;
   float framebuffer_scale_ = 1.0f;
+  float zoom_ = 1.0f;
 };
 
 } // namespace zoal_atc::xplane

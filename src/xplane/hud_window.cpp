@@ -17,6 +17,8 @@
 #include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <optional>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -36,10 +38,10 @@ using gui::HudTheme;
 using gui::HudTone;
 
 // How big the HUD is drawn, against its design size: `hud_scale` in
-// zoal_atc.cfg, 1.2 when it is not there.
-constexpr float kHudScaleDefault = 1.0f;
-constexpr float kHudScaleMin = 0.5f;
-constexpr float kHudScaleMax = 3.0f;
+// zoal_atc.cfg, a quarter bigger when it is not there.
+constexpr float kHudZoomDefault = 1.25f;
+constexpr float kHudZoomMin = 0.5f;
+constexpr float kHudZoomMax = 3.0f;
 
 // --- state -------------------------------------------------------------------
 
@@ -69,6 +71,7 @@ struct Hud {
   };
   std::vector<std::unique_ptr<HatTap>> hat_taps;
   XPLMDataRef ui_scale = nullptr;
+  float zoom = kHudZoomDefault;
   // What the drawing remembers between frames and the presses it recorded.
   ui::HudViewState view;
   HudCockpit cockpit;
@@ -115,11 +118,10 @@ gui::ScreenRect screen_bounds() {
   return screen;
 }
 
-
 // `hud_scale` from zoal_atc.cfg. The plugin's own config is not resolved yet
 // when the HUD starts, so the file is read here; a missing or unreadable value
 // is the default, and a silly one is kept within reason.
-float read_hud_scale() {
+float read_hud_zoom() {
   char system_path[1024] = {};
   XPLMGetSystemPath(system_path);
   const std::string text =
@@ -127,25 +129,27 @@ float read_hud_scale() {
           .value_or(std::string());
   const std::optional<std::string> value = plugin::config_value(text, "hud_scale");
   if (!value || value->empty()) {
-    return kHudScaleDefault;
+    return kHudZoomDefault;
   }
   char *end = nullptr;
   const float parsed = std::strtof(value->c_str(), &end);
   if (end == value->c_str() || *end != '\0' || !std::isfinite(parsed)) {
     hud_log("hud_scale in zoal_atc.cfg is not a number; using the default");
-    return kHudScaleDefault;
+    return kHudZoomDefault;
   }
-  return std::clamp(parsed, kHudScaleMin, kHudScaleMax);
+  return std::clamp(parsed, kHudZoomMin, kHudZoomMax);
 }
 
 void place() {
   const gui::ScreenRect screen = screen_bounds();
   gui::HudPlacement placement =
       g_hud->drag.active ? g_hud->drag.now : g_hud->session->placement();
-  placement.width = static_cast<int>(std::ceil(
-      std::clamp(g_hud->view.content_width, 1.0f, static_cast<float>(placement.width))));
+  const float layout_width = std::clamp(g_hud->view.content_width, 1.0f,
+                                        static_cast<float>(placement.width));
+  placement.width = static_cast<int>(std::ceil(layout_width * g_hud->zoom));
   const gui::ScreenRect rect = gui::hud_rect(
-      screen, static_cast<int>(std::ceil(g_hud->view.content_height)), placement);
+      screen, static_cast<int>(std::ceil(g_hud->view.content_height * g_hud->zoom)),
+      placement);
   g_hud->window->set_geometry(rect.left, rect.top, rect.right, rect.bottom);
 }
 
@@ -330,7 +334,7 @@ void start_hud(gui::GuiBridge &bridge,
     return;
   }
   g_hud = std::make_unique<Hud>();
-  g_hud->view.scale = read_hud_scale();
+  g_hud->zoom = read_hud_zoom();
   g_hud->steady_ms = std::move(steady_ms);
   g_hud->cockpit = std::move(cockpit);
   // The typing line takes the sim's keyboard while it is being typed into,
@@ -354,6 +358,7 @@ void start_hud(gui::GuiBridge &bridge,
     ImGui::SetCurrentContext(previous);
   }
   g_hud->ui_scale = XPLMFindDataRef("sim/graphics/misc/user_interface_scale");
+  g_hud->window->set_zoom(g_hud->zoom);
   g_hud->session = std::make_unique<HudSession>(bridge);
   if (g_hud->cockpit.speak_own_call) {
     g_hud->session->set_own_call_speaker(g_hud->cockpit.speak_own_call);
@@ -455,7 +460,7 @@ void tick_hud() {
   if (g_hud->ui_scale) {
     scale = std::max(1.0f, XPLMGetDataf(g_hud->ui_scale));
   }
-  g_hud->window->set_framebuffer_scale(2.0f * scale);
+  g_hud->window->set_framebuffer_scale(2.0f * scale * g_hud->zoom);
   if (g_hud->window->visible()) {
     place();
   }
