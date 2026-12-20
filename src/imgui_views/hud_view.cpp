@@ -37,32 +37,61 @@ struct Frame {
 };
 Frame g;
 
+// How big the HUD is drawn against its design: HudViewState::scale, taken at
+// the top of every frame by apply_scale(). The sizes below are the design's,
+// times it, so they are variables the frame sets rather than constants.
+float kScale = 1.0f;
+
 // A CSS px size as an ImGui font size, for the face the HUD is set in.
-float css(float px) { return g.face->css(px); }
+float css(float px) { return g.face->css(px * kScale); }
 
 // --- sizes, in boxels: the React HUD's (hud.css), so the HUD looks the same --
 
-constexpr float kPad = 2.0f;            // inside the window's edge
-constexpr float kGap = 6.0f;            // between the row and the lines
-constexpr float kBarHeight = 32.0f;
-constexpr float kBarRadius = 16.0f;
-// The bar is a column: the flight number, the radio's annunciators and the
-// handle that opens the menu, one above the other.
-constexpr float kBarPadX = 12.0f;
-constexpr float kBarPadY = 8.0f;
-constexpr float kBarRowGap = 4.0f;
-constexpr float kTitleRow = 18.0f;
-constexpr float kRadioRow = 14.0f;
-constexpr float kRadioGap = 8.0f;
-constexpr float kLed = 8.0f;
-constexpr float kHandle = 24.0f;
-constexpr float kActionHeight = 26.0f;
-constexpr float kIcon = 15.0f;
-constexpr float kErrorMaxWidth = 380.0f;
-constexpr float kBubblePadX = 13.0f;
-constexpr float kBubblePadY = 8.0f;
-constexpr float kBubbleRadius = 12.0f;
-constexpr float kSpeakerGap = 3.0f;
+float kPad = 0.0f;
+float kGap = 0.0f;
+float kBarHeight = 0.0f;
+float kBarRadius = 0.0f;
+float kBarPadX = 0.0f;
+float kBarPadY = 0.0f;
+float kBarRowGap = 0.0f;
+float kTitleRow = 0.0f;
+float kRadioRow = 0.0f;
+float kRadioGap = 0.0f;
+float kLed = 0.0f;
+float kHandle = 0.0f;
+float kActionHeight = 0.0f;
+float kIcon = 0.0f;
+float kErrorMaxWidth = 0.0f;
+float kBubblePadX = 0.0f;
+float kBubblePadY = 0.0f;
+float kBubbleRadius = 0.0f;
+float kSpeakerGap = 0.0f;
+
+void apply_scale(float scale) {
+  kScale = std::clamp(scale, 0.5f, 3.0f);
+  kPad = 2.0f * kScale;;            // inside the window's edge
+  kGap = 6.0f * kScale;;            // between the row and the lines
+  kBarHeight = 32.0f * kScale;;
+  kBarRadius = 16.0f * kScale;
+  // The bar is a column: the flight number, the radio's annunciators and the
+  // handle that opens the menu, one above the other.
+  kBarPadX = 12.0f * kScale;
+  kBarPadY = 8.0f * kScale;
+  kBarRowGap = 4.0f * kScale;
+  kTitleRow = 18.0f * kScale;
+  kRadioRow = 14.0f * kScale;
+  kRadioGap = 8.0f * kScale;
+  kLed = 8.0f * kScale;
+  kHandle = 24.0f * kScale;
+  kActionHeight = 26.0f * kScale;
+  kIcon = 15.0f * kScale;
+  kErrorMaxWidth = 380.0f * kScale;
+  kBubblePadX = 13.0f * kScale;
+  kBubblePadY = 8.0f * kScale;
+  kBubbleRadius = 12.0f * kScale;
+  kSpeakerGap = 3.0f * kScale;
+}
+
 // Type sizes are the React HUD's CSS sizes, in CSS px; css() converts them
 // (see ui::Typeface::em_to_line).
 constexpr float kTitlePx = 13.0f;
@@ -1409,6 +1438,7 @@ void build(HudSession &session, std::int64_t wall, bool collapsed) {
 void draw_hud(gui::HudSession &session, HudViewState &state, const Typeface &face,
               const HudFrame &frame) {
   g = Frame{&face, &state};
+  apply_scale(state.scale);
   build(session, frame.wall_ms, frame.collapsed);
   g = Frame{};
 }

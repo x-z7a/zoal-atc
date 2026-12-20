@@ -415,6 +415,7 @@ std::string default_config_template() {
       "# cpu. The panel's Settings tab writes this line.\n"
       "#\n"
       "# stt_device = gpu\n";
+      "# hud_scale = 1.0\n";
 }
 
 std::string host_header(const WebSocketEndpoint &endpoint) {
