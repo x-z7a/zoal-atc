@@ -250,6 +250,19 @@ speeds, frequencies, runways, hold shorts, squawk codes and clearances.
 - **Not understood** — "say again". Say it again.
 - **No readback** — after a while the controller reminds you.
 
+### Waiting to take off
+
+Call ready when you are near the runway. If you call from farther back, or others are
+ahead of you on the taxiway, Tower answers *"hold short of runway two seven left"*.
+Read it back and keep following the line. You do not have to call again: the takeoff
+clearance comes when you are first.
+
+If you are cleared but have stopped behind another aircraft, Tower takes the clearance
+back: *"cancel takeoff clearance, hold position, hold short of runway two seven left,
+traffic departing"*. After *"line up and wait"* you only hear *"hold position, hold
+short of runway two seven left"*. Stay where you are and read it back. You are cleared
+again when you are first.
+
 ### Crossing a runway
 
 Cross only when Tower clears you across, and go promptly: the runway is held for
