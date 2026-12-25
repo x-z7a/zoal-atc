@@ -260,6 +260,17 @@ takes the clearance back: *"cancel crossing clearance, hold position, hold short
 of runway 28R"*. Stay where you are and read it back. You do not have to ask
 again. Tower clears you across when the runway is free.
 
+### Turned back on an approach
+
+Being cleared for the approach is not always the last word.
+
+- **If you fly away from the approach you were cleared for**, Approach cancels it and
+  brings you round again: *"cancel approach clearance, turn right heading one zero
+  zero"*. Fly the heading, read it back, and expect a new clearance later. You do not
+  hear this while you are turning on or once you are lined up.
+- **If you are too close behind or beside another arrival**, Tower can send you around
+  from as far as six miles out. Go around as you would from lower down.
+
 ### Asking questions
 
 You can ask a controller things beyond the usual calls: *"what's the weather at
