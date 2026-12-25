@@ -414,7 +414,13 @@ std::string default_config_template() {
       "# X-Plane; if the picture stutters as you let go of push-to-talk, try\n"
       "# cpu. The panel's Settings tab writes this line.\n"
       "#\n"
-      "# stt_device = gpu\n";
+      "# stt_device = gpu\n"
+      "\n"
+      "# How big the HUD is drawn, text and all: 1.0 is the design size, 1.25\n"
+      "# (the default) a quarter bigger, 1.5 half as big again. From 0.5 to 3.\n"
+      "# Read when X-Plane starts.\n"
+      "#\n"
+      "# hud_scale = 1.0\n";
 }
 
 std::string host_header(const WebSocketEndpoint &endpoint) {

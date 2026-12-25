@@ -174,6 +174,12 @@ void ImguiWindow::set_framebuffer_scale(float scale) {
   }
 }
 
+void ImguiWindow::set_zoom(float zoom) {
+  if (zoom > 0.0f) {
+    zoom_ = zoom;
+  }
+}
+
 // --- X-Plane callbacks ------------------------------------------------------
 
 void ImguiWindow::draw_cb(XPLMWindowID, void *refcon) {
@@ -233,8 +239,8 @@ void ImguiWindow::mouse_to_local(int x, int y, float *out_x,
                                  float *out_y) const {
   int left = 0, top = 0, right = 0, bottom = 0;
   geometry(&left, &top, &right, &bottom);
-  *out_x = static_cast<float>(x - left);
-  *out_y = static_cast<float>(top - y);
+  *out_x = static_cast<float>(x - left) / zoom_;
+  *out_y = static_cast<float>(top - y) / zoom_;
 }
 
 int ImguiWindow::click(int x, int y, XPLMMouseStatus status, int button) {
@@ -363,8 +369,8 @@ void ImguiWindow::draw() {
 
   int left = 0, top = 0, right = 0, bottom = 0;
   geometry(&left, &top, &right, &bottom);
-  io.DisplaySize = ImVec2(static_cast<float>(right - left),
-                          static_cast<float>(top - bottom));
+  io.DisplaySize = ImVec2(static_cast<float>(right - left) / zoom_,
+                          static_cast<float>(top - bottom) / zoom_);
   io.DisplayFramebufferScale = ImVec2(framebuffer_scale_, framebuffer_scale_);
 
   const float now = XPLMGetElapsedTime();
@@ -412,7 +418,7 @@ void ImguiWindow::draw() {
   // and clip rects are handed over untouched (XPLMPanelGraphics.h).
   XPLMTransformPush();
   XPLMTransformTranslate(static_cast<float>(left), static_cast<float>(top));
-  XPLMTransformScale(1.0f, -1.0f);
+  XPLMTransformScale(zoom_, -zoom_);
 
   std::vector<XPLMDrawCall_t> calls;
   for (const ImDrawList *list : data->CmdLists) {
