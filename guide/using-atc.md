@@ -250,6 +250,16 @@ speeds, frequencies, runways, hold shorts, squawk codes and clearances.
 - **Not understood** — "say again". Say it again.
 - **No readback** — after a while the controller reminds you.
 
+### Crossing a runway
+
+Cross only when Tower clears you across, and go promptly: the runway is held for
+you for a few minutes, not for good.
+
+If you have not moved when that time is up, or the runway is needed first, Tower
+takes the clearance back: *"cancel crossing clearance, hold position, hold short
+of runway 28R"*. Stay where you are and read it back. You do not have to ask
+again. Tower clears you across when the runway is free.
+
 ### Asking questions
 
 You can ask a controller things beyond the usual calls: *"what's the weather at
