@@ -265,6 +265,16 @@ again when you are first.
 
 ### Crossing a runway
 
+If your route goes over more than one runway, Ground names every hold short at
+the start: *"..., hold short of runway two seven left, hold short of runway two
+seven center"*. If it goes over the same runway twice, you hear *"hold short of
+runway two seven left again"*. Read them all back. Ground does not send you to
+Tower for the first crossing until you have.
+
+Stop at each one. A clearance to cross is for one runway, one time. *"Continue
+taxi"* is never a clearance to cross, so after a hold for traffic Ground repeats
+the next hold short: *"continue taxi, hold short of runway two seven left"*.
+
 Cross only when Tower clears you across, and go promptly: the runway is held for
 you for a few minutes, not for good.
 
