@@ -283,6 +283,13 @@ takes the clearance back: *"cancel crossing clearance, hold position, hold short
 of runway 28R"*. Stay where you are and read it back. You do not have to ask
 again. Tower clears you across when the runway is free.
 
+### Turned for traffic
+
+While you are being vectored, Approach may turn you away from another aircraft:
+*"traffic, eleven o'clock, six miles, four thousand, E75L, turn right heading zero five
+zero"*. Turn promptly and read the heading back. It can point you away from the airport.
+You are given a heading back within a few minutes, so there is no need to ask.
+
 ### Turned back on an approach
 
 Being cleared for the approach is not always the last word.
