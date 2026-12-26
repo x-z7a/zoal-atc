@@ -264,7 +264,7 @@ short of runway two seven left"*. Stay where you are and read it back. You are c
 again when you are first.
 
 If your connection drops while Tower is talking, Tower may not know whether you heard a
-clearance. After about four minutes it says the clearance again if you have not moved.
+clearance. After about six minutes it says the clearance again if you have not moved.
 Read it back as usual. If you are still short of the runway and nothing is heard from
 you, Tower takes the clearance back: *"cancel takeoff clearance, hold position, hold
 short of runway two seven left"*. Read that back, or call ready again.
