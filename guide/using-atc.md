@@ -289,6 +289,13 @@ takes the clearance back: *"cancel crossing clearance, hold position, hold short
 of runway 28R"*. Stay where you are and read it back. You do not have to ask
 again. Tower clears you across when the runway is free.
 
+### Radar contact after takeoff
+
+In the United States and the United Kingdom, Departure says *"radar contact"*
+(*"identified"* in the UK) and gives you your climb or heading, without your
+position. You are told where you are if the controller did not see you leave the
+runway, and at fields in other countries.
+
 ### Turned for traffic
 
 While you are being vectored, Approach may turn you away from another aircraft:
