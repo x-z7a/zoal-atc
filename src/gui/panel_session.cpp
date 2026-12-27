@@ -464,6 +464,13 @@ void PanelSession::set_hud_overheard(bool on, std::uint64_t steady_ms) {
        Pending{Request::save_settings, &local_}, steady_ms);
 }
 
+void PanelSession::set_radio_own_only(bool on, std::uint64_t steady_ms) {
+  radio_own_only_ = on; // at once: the log is redrawn before the plugin answers
+  send("save_settings",
+       std::string(R"({"radioOwnOnly":)") + (on ? "true" : "false") + "}",
+       Pending{Request::save_settings, &local_}, steady_ms);
+}
+
 void PanelSession::set_hud_mode(HudMode mode, std::uint64_t steady_ms) {
   send("save_settings",
        std::string(R"({"hudMode":")") + hud_mode_name(mode) + R"("})",
@@ -720,6 +727,9 @@ void PanelSession::apply_settings(const std::string &payload_json) {
   }
   if (const auto on = json_raw_field(payload_json, "hudOverheard")) {
     hud_overheard_ = *on != "false";
+  }
+  if (const auto on = json_raw_field(payload_json, "radioOwnOnly")) {
+    radio_own_only_ = *on == "true";
   }
   if (const auto mode = top_string(payload_json, "hudMode")) {
     hud_mode_ = hud_mode_from_name(*mode);

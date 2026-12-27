@@ -815,7 +815,18 @@ void bubble(const Ui &ui, const HudEntry &entry, const Bubble &b, float left,
 void comm_log(const Ui &ui, PanelSession &session, PanelViewState &state,
               ImVec2 min, ImVec2 size) {
   const Palette &p = ui.p;
-  const auto &entries = session.comm();
+  const auto &all_entries = session.comm();
+  // "Only me and ATC": drop the party line, the other aircraft's calls and the
+  // replies addressed to them.
+  std::vector<HudEntry> own_entries;
+  if (session.radio_own_only()) {
+    for (const HudEntry &entry : all_entries) {
+      if (!entry.overheard) {
+        own_entries.push_back(entry);
+      }
+    }
+  }
+  const auto &entries = session.radio_own_only() ? own_entries : all_entries;
 
   // New lines: follow them if the pilot is at the bottom, count them if not.
   bool follow = false;
@@ -830,6 +841,14 @@ void comm_log(const Ui &ui, PanelSession &session, PanelViewState &state,
     }
     state.comm_revision = session.comm_revision();
     state.comm_count = entries.size();
+  }
+  if (session.radio_own_only() != state.own_only_drawn) {
+    // The list changed under the reader: show the newest again.
+    state.own_only_drawn = session.radio_own_only();
+    state.comm_count = entries.size();
+    state.pending_below = 0;
+    state.stick = true;
+    follow = true;
   }
   if (state.jump) {
     state.jump = false;
@@ -2632,6 +2651,24 @@ void calls_settings(Flow &flow, PanelSession &session, const Ui &inner,
   flow.help(tr("What other aircraft and their controllers say, in the HUD's transcript. "
             "Off, the HUD shows only your own exchanges; you still hear everyone on the "
             "radio and read them in this panel's radio log."));
+  flow.end_setting();
+
+  flow.begin_setting();
+  flow.label(tr("Only me and ATC in the radio log"));
+  flow.gap();
+  const bool own_only = session.radio_own_only();
+  if (button(inner, "own_only", ImVec2(flow.x + 2.0f, flow.y),
+             ImVec2(button_width(inner, tr("Off")) + 12.0f, kButtonHeight),
+             own_only ? tr("On") : tr("Off"), own_only ? Variant::filled : Variant::outlined,
+             session.settings_loaded())) {
+    flow.ui.later([&session, own_only, steady] { session.set_radio_own_only(!own_only, steady); });
+  }
+  flow.y += kButtonHeight;
+  flow.gap();
+  flow.help(tr("The radio log on Home shows only your conversation with the "
+            "controller. Off, it also shows what other aircraft and their "
+            "controllers say."));
+  flow.end_setting();
   flow.error(session.local().error);
 }
 

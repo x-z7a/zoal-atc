@@ -420,7 +420,10 @@ std::string default_config_template() {
       "# (the default) a quarter bigger, 1.5 half as big again. From 0.5 to 3.\n"
       "# Read when X-Plane starts.\n"
       "#\n"
-      "# hud_scale = 1.0\n";
+      "# hud_scale = 1.0\n"
+      "#\n"
+      "# Only your own exchanges with ATC in the panel's radio log (default false).\n"
+      "# radio_own_only = false\n";
 }
 
 std::string host_header(const WebSocketEndpoint &endpoint) {

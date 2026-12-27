@@ -11,6 +11,8 @@ constexpr double kPi = 3.14159265358979323846;
 constexpr double kDegToRad = kPi / 180.0;
 constexpr double kKtsToMps = 0.514444;
 constexpr double kFpmToFtps = 1.0 / 60.0;
+// Under this an aircraft on the ground is standing still.
+constexpr double kStoppedKts = 1.0;
 // Local flat-earth scale. Good to well under a metre over the few kilometres
 // two consecutive reports can be apart.
 constexpr double kMetresPerDegLat = 111132.0;
@@ -103,9 +105,14 @@ double turn_deg(double from, double to) {
 // the next report and comes back, as a nose does: by at most that rate times
 // the interval times 4/27, which measured as 0.2 degrees more heading error at
 // worst. Returns the change from a's value at fraction f.
-double angle_curve(double before_delta, double before_dt, double delta, double dt, double f) {
-  const double v0 = before_dt > 0.0 ? before_delta / before_dt : delta / dt;
+double angle_curve(double before_delta, double before_dt, double delta, double dt, double f, bool stopping) {
+  double v0 = before_dt > 0.0 ? before_delta / before_dt : delta / dt;
   const double v1 = delta / dt;
+  if (stopping) {
+    // Coming to rest on the ground, the rate carried in is limited so the curve
+    // ends where the report says without passing it and coming back.
+    v0 = std::clamp(v0, std::min(0.0, 3.0 * v1), std::max(0.0, 3.0 * v1));
+  }
   return hermite(0.0, v0, delta, v1, dt, f);
 }
 
@@ -131,8 +138,23 @@ Sample interpolate(const Sample *before, const Sample &a, const Sample &b, doubl
   const double m_lon = metres_per_deg_lon(a.lat_deg);
   const double bx = (b.lon_deg - a.lon_deg) * m_lon;
   const double by = (b.lat_deg - a.lat_deg) * kMetresPerDegLat;
-  const Velocity va = velocity_of(a);
-  const Velocity vb = velocity_of(b);
+  Velocity va = velocity_of(a);
+  Velocity vb = velocity_of(b);
+  if (a.on_ground && b.on_ground && std::min(a.groundspeed_kts, b.groundspeed_kts) < kStoppedKts) {
+    // Coming to a stop, or leaving one: a tangent longer than three times the
+    // distance between the reports carries the curve past the stop and brings
+    // it back, which is seen as an aircraft that slides backwards.
+    const double limit = 3.0 * std::hypot(bx, by) / dt;
+    auto bound = [limit](Velocity *v) {
+      const double speed = std::hypot(v->east_mps, v->north_mps);
+      if (speed > limit) {
+        v->east_mps *= limit / speed;
+        v->north_mps *= limit / speed;
+      }
+    };
+    bound(&va);
+    bound(&vb);
+  }
 
   Sample out = f < 0.5 ? a : b;
   out.t_s = t_s;
@@ -150,8 +172,16 @@ Sample interpolate(const Sample *before, const Sample &a, const Sample &b, doubl
     out.alt_ft_msl = hermite(a.alt_ft_msl, v0, b.alt_ft_msl, v1, dt, f);
   }
 
+  // A nose standing still on the ground carries no rate into the next interval:
+  // the turn it stopped in would swing it on past where it stands, and back.
+  if (a.on_ground && a.groundspeed_kts < kStoppedKts) {
+    before = nullptr;
+  }
   const double before_dt = before != nullptr ? a.t_s - before->t_s : 0.0;
-  auto curve = [&](double before_delta, double delta) { return angle_curve(before_delta, before_dt, delta, dt, f); };
+  const bool stopping = b.on_ground && b.groundspeed_kts < kStoppedKts;
+  auto curve = [&](double before_delta, double delta) {
+    return angle_curve(before_delta, before_dt, delta, dt, f, stopping);
+  };
   out.heading_deg = wrap_360(a.heading_deg + curve(before ? turn_deg(before->heading_deg, a.heading_deg) : 0.0,
                                                    turn_deg(a.heading_deg, b.heading_deg)));
   out.track_deg = blend_angle_deg(a.track_deg, b.track_deg, f);

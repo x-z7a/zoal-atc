@@ -62,6 +62,8 @@ struct PanelViewState {
   std::size_t comm_count = 0;
   int pending_below = 0;
   bool jump = false;
+  // The radio log's filter (PanelSession::radio_own_only) as last drawn.
+  bool own_only_drawn = false;
   // The pilot pressed on the panel away from any control and is moving it.
   bool moving = false;
 };

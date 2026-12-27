@@ -54,6 +54,8 @@ bool g_hud_transcript = true;
 // it shows only this pilot's own exchanges. The panel's radio log keeps
 // everyone's either way (x-z7a/atc#1135).
 bool g_hud_overheard = true;
+// Home's radio log shows only this pilot's exchanges with ATC.
+bool g_radio_own_only = false;
 // The HUD fixed or minimized, and the corner it hangs from, as margins off the
 // screen's top right; the defaults until the pilot drags it.
 std::string g_hud_mode = "fixed";
@@ -125,6 +127,7 @@ std::string settings_json() {
       << R"(,"hudTyping":)" << (g_hud_typing ? "true" : "false")
       << R"(,"hudTranscript":)" << (g_hud_transcript ? "true" : "false")
       << R"(,"hudOverheard":)" << (g_hud_overheard ? "true" : "false")
+      << R"(,"radioOwnOnly":)" << (g_radio_own_only ? "true" : "false")
       << R"(,"hudMode":")" << g_hud_mode << R"(")"
       << R"(,"hudLayout":")" << g_hud_layout << R"(")"
       << R"(,"hudRight":)" << g_hud_right
@@ -162,6 +165,7 @@ void load_call_settings(const std::string &text) {
   g_hud_typing = config_value(text, "hud_typing").value_or("true") != "false";
   g_hud_transcript = config_value(text, "hud_transcript").value_or("true") != "false";
   g_hud_overheard = config_value(text, "hud_overheard").value_or("true") != "false";
+  g_radio_own_only = config_value(text, "radio_own_only").value_or("false") == "true";
   g_hud_mode = zoal_atc::gui::hud_mode_name(
       zoal_atc::gui::hud_mode_from_name(config_value(text, "hud_mode").value_or("")));
   g_hud_layout = zoal_atc::gui::hud_layout_name(
@@ -291,7 +295,8 @@ LocalAnswer save_settings(const std::string &payload_json) {
   for (const Switch &s : {Switch{"autoReadback", "auto_readback", &g_auto_readback},
                           Switch{"hudTyping", "hud_typing", &g_hud_typing},
                           Switch{"hudTranscript", "hud_transcript", &g_hud_transcript},
-                          Switch{"hudOverheard", "hud_overheard", &g_hud_overheard}}) {
+                          Switch{"hudOverheard", "hud_overheard", &g_hud_overheard},
+                          Switch{"radioOwnOnly", "radio_own_only", &g_radio_own_only}}) {
     const auto on = json::json_bool_field(payload_json, s.field);
     if (!on.has_value()) {
       continue;
