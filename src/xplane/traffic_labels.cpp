@@ -3,6 +3,7 @@
 #include "hud_window.hpp"
 #include "imgui_window.hpp"
 #include "panel_window.hpp"
+#include "zoal_atc/gui/hud_layout.hpp"
 #include "zoal_atc/gui/panel_paths.hpp"
 #include "zoal_atc/traffic/screen_projection.hpp"
 #include "../imgui_views/kit.hpp"
@@ -15,6 +16,7 @@
 
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <memory>
 #include <utility>
 
@@ -28,10 +30,18 @@ namespace {
 // tag is wider than its point, so it slides in rather than popping.
 constexpr float kMarginBoxels = 120.0f;
 
-struct Labels {
+// The SDK enumerates full-screen simulator windows only. A negative key
+// represents the single simulator window in windowed mode.
+constexpr int kWindowedView = -1;
+
+struct Overlay {
   std::unique_ptr<ImguiWindow> window;
-  std::function<std::vector<Target>()> targets;
   ui::Typeface face;
+};
+
+struct Labels {
+  std::map<int, std::unique_ptr<Overlay>> overlays;
+  std::function<std::vector<Target>()> targets;
   bool enabled = false;
   bool shown = true; // the pilot's toggle
   XPLMCommandRef command = nullptr;
@@ -47,9 +57,10 @@ void log(const std::string &line) {
   XPLMDebugString(("zoal-atc: traffic labels: " + line + "\n").c_str());
 }
 
-// The matrices are this frame's: X-Plane sets them for the 3-D view before
-// windows draw, which is when XPMP2 read them for its own labels.
-void build() {
+// Read the camera matrices during each monitor's draw callback. They belong
+// to that 3-D view, so the normalised point must be mapped onto that monitor's
+// boxel dimensions, not the combined global desktop.
+void build(const ui::Typeface &face) {
   if (!g_labels || !g_labels->targets) {
     return;
   }
@@ -79,12 +90,107 @@ void build() {
     }
     placed.push_back(ui::PlacedLabel{std::move(target.label), anchor, at->depth});
   }
-  ui::draw_traffic_labels(std::move(placed), hud_theme(), g_labels->face);
+  ui::draw_traffic_labels(std::move(placed), hud_theme(), face);
+}
+
+std::filesystem::path plugin_fonts_dir() {
+  char binary[1024] = {};
+  XPLMGetPluginInfo(XPLMGetMyID(), nullptr, binary, nullptr, nullptr);
+  return std::filesystem::path(gui::plugin_root_from_binary_path(binary)) / "fonts";
+}
+
+using Views = std::map<int, gui::ScreenRect>;
+
+void receive_monitor(int monitor, int left, int top, int right, int bottom,
+                     void *refcon) {
+  if (right > left && top > bottom) {
+    static_cast<Views *>(refcon)->emplace(monitor, gui::ScreenRect{left, top, right, bottom});
+  }
+}
+
+Views active_views() {
+  Views views;
+  XPLMGetAllMonitorBoundsGlobal(receive_monitor, &views);
+  if (views.empty()) {
+    gui::ScreenRect screen;
+    XPLMGetScreenBoundsGlobal(&screen.left, &screen.top, &screen.right, &screen.bottom);
+    // The plugin may start before the sim has established its window bounds.
+    // Probe support with a small window and resize it when the view is ready.
+    if (screen.right <= screen.left || screen.top <= screen.bottom) {
+      screen = {0, 100, 100, 0};
+    }
+    views.emplace(kWindowedView, screen);
+  }
+  return views;
+}
+
+std::unique_ptr<Overlay> create_overlay(int monitor, const gui::ScreenRect &screen) {
+  auto overlay = std::make_unique<Overlay>();
+  ImguiWindow::Options options;
+  options.overlay = true;
+  if (monitor != kWindowedView) {
+    options.fullscreen_monitor = monitor;
+  }
+  overlay->window = std::make_unique<ImguiWindow>(
+      screen.left, screen.top, screen.right, screen.bottom,
+      [view = overlay.get()] { build(view->face); }, options);
+  if (!overlay->window->valid()) {
+    return nullptr;
+  }
+  ImGuiContext *previous = ImGui::GetCurrentContext();
+  ImGui::SetCurrentContext(overlay->window->context());
+  char system_path[1024] = {};
+  XPLMGetSystemPath(system_path);
+  overlay->face = ui::load_typeface(
+      plugin_fonts_dir(), std::filesystem::path(system_path) / "Resources" / "fonts", log);
+  ImGui::SetCurrentContext(previous);
+  return overlay;
+}
+
+// Monitor configuration can change while traffic is enabled. Keep the
+// windows and their font atlases for views that are still present.
+bool sync_overlays() {
+  const Views views = active_views();
+  auto &overlays = g_labels->overlays;
+  for (auto it = overlays.begin(); it != overlays.end();) {
+    if (views.count(it->first) == 0) {
+      it = overlays.erase(it);
+    } else {
+      ++it;
+    }
+  }
+  float scale = 1.0f;
+  if (g_labels->ui_scale) {
+    scale = std::max(1.0f, XPLMGetDataf(g_labels->ui_scale));
+  }
+  for (const auto &[monitor, screen] : views) {
+    auto it = overlays.find(monitor);
+    if (it == overlays.end()) {
+      auto overlay = create_overlay(monitor, screen);
+      if (!overlay) {
+        continue;
+      }
+      it = overlays.emplace(monitor, std::move(overlay)).first;
+      it->second->window->set_visible(g_labels->enabled && g_labels->shown);
+    }
+    auto &window = *it->second->window;
+    // Full-screen windows are kept on their own monitor by X-Plane.
+    if (monitor == kWindowedView) {
+      window.set_geometry(screen.left, screen.top, screen.right, screen.bottom);
+    }
+    // Sharp on a Retina screen and a scaled UI alike, as the HUD does.
+    window.set_framebuffer_scale(2.0f * scale);
+  }
+  return overlays.size() == views.size();
 }
 
 void apply_visibility() {
-  if (g_labels && g_labels->window) {
-    g_labels->window->set_visible(g_labels->enabled && g_labels->shown);
+  const bool visible = g_labels->enabled && g_labels->shown;
+  if (visible) {
+    sync_overlays();
+  }
+  for (auto &entry : g_labels->overlays) {
+    entry.second->window->set_visible(visible);
   }
 }
 
@@ -96,22 +202,6 @@ int toggle_handler(XPLMCommandRef, XPLMCommandPhase phase, void *) {
   return 1;
 }
 
-std::filesystem::path plugin_fonts_dir() {
-  char binary[1024] = {};
-  XPLMGetPluginInfo(XPLMGetMyID(), nullptr, binary, nullptr, nullptr);
-  return std::filesystem::path(gui::plugin_root_from_binary_path(binary)) / "fonts";
-}
-
-void fit_to_screen() {
-  int left = 0, top = 0, right = 0, bottom = 0;
-  XPLMGetScreenBoundsGlobal(&left, &top, &right, &bottom);
-  int l = 0, t = 0, r = 0, b = 0;
-  g_labels->window->geometry(&l, &t, &r, &b);
-  if (l != left || t != top || r != right || b != bottom) {
-    g_labels->window->set_geometry(left, top, right, bottom);
-  }
-}
-
 } // namespace
 
 bool start(std::function<std::vector<Target>()> targets) {
@@ -120,29 +210,16 @@ bool start(std::function<std::vector<Target>()> targets) {
   }
   g_labels = std::make_unique<Labels>();
   g_labels->targets = std::move(targets);
-  ImguiWindow::Options options;
-  options.overlay = true;
-  g_labels->window = std::make_unique<ImguiWindow>(0, 100, 100, 0, build, options);
-  if (!g_labels->window->valid()) {
+  g_labels->world = XPLMFindDataRef("sim/graphics/view/world_matrix");
+  g_labels->projection = XPLMFindDataRef("sim/graphics/view/projection_matrix_3d");
+  g_labels->modern = XPLMFindDataRef("sim/graphics/view/using_modern_driver");
+  g_labels->ui_scale = XPLMFindDataRef("sim/graphics/misc/user_interface_scale");
+  if (!sync_overlays()) {
     log("X-Plane did not create the overlay (it needs X-Plane 12.4.4 or newer); "
         "XPMP2's labels are used instead");
     g_labels.reset();
     return false;
   }
-  {
-    ImGuiContext *previous = ImGui::GetCurrentContext();
-    ImGui::SetCurrentContext(g_labels->window->context());
-    char system_path[1024] = {};
-    XPLMGetSystemPath(system_path);
-    g_labels->face = ui::load_typeface(
-        plugin_fonts_dir(), std::filesystem::path(system_path) / "Resources" / "fonts", log);
-    ImGui::SetCurrentContext(previous);
-  }
-  g_labels->world = XPLMFindDataRef("sim/graphics/view/world_matrix");
-  g_labels->projection = XPLMFindDataRef("sim/graphics/view/projection_matrix_3d");
-  g_labels->modern = XPLMFindDataRef("sim/graphics/view/using_modern_driver");
-  g_labels->ui_scale = XPLMFindDataRef("sim/graphics/misc/user_interface_scale");
-  fit_to_screen();
   g_labels->command = XPLMCreateCommand(kCommandName, "zoal-atc: Show or hide the traffic tags");
   XPLMRegisterCommandHandler(g_labels->command, toggle_handler, 1, nullptr);
   add_to_menu("Toggle Traffic Tags", kCommandName);
@@ -156,7 +233,6 @@ void stop() {
   if (g_labels->command) {
     XPLMUnregisterCommandHandler(g_labels->command, toggle_handler, 1, nullptr);
   }
-  g_labels->window.reset();
   g_labels.reset();
 }
 
@@ -168,16 +244,10 @@ void set_enabled(bool enabled) {
 }
 
 void tick() {
-  if (!g_labels || !g_labels->window->visible()) {
+  if (!g_labels || !g_labels->enabled || !g_labels->shown) {
     return;
   }
-  fit_to_screen();
-  // Sharp on a Retina screen and a scaled UI alike, as the HUD does.
-  float scale = 1.0f;
-  if (g_labels->ui_scale) {
-    scale = std::max(1.0f, XPLMGetDataf(g_labels->ui_scale));
-  }
-  g_labels->window->set_framebuffer_scale(2.0f * scale);
+  sync_overlays();
 }
 
 } // namespace zoal_atc::xplane::traffic_labels

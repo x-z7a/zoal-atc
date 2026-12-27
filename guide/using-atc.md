@@ -250,6 +250,63 @@ speeds, frequencies, runways, hold shorts, squawk codes and clearances.
 - **Not understood** — "say again". Say it again.
 - **No readback** — after a while the controller reminds you.
 
+### Waiting to take off
+
+Call ready when you are near the runway. If you call from farther back, or others are
+ahead of you on the taxiway, Tower answers *"hold short of runway two seven left"*.
+Read it back and keep following the line. You do not have to call again: the takeoff
+clearance comes when you are first.
+
+If you are cleared but have stopped behind another aircraft, Tower takes the clearance
+back: *"cancel takeoff clearance, hold position, hold short of runway two seven left,
+traffic departing"*. After *"line up and wait"* you only hear *"hold position, hold
+short of runway two seven left"*. Stay where you are and read it back. You are cleared
+again when you are first.
+
+If your connection drops while Tower is talking, Tower may not know whether you heard a
+clearance. After about six minutes it says the clearance again if you have not moved.
+Read it back as usual. If you are still short of the runway and nothing is heard from
+you, Tower takes the clearance back: *"cancel takeoff clearance, hold position, hold
+short of runway two seven left"*. Read that back, or call ready again.
+
+### Crossing a runway
+
+If your route goes over more than one runway, Ground names every hold short at
+the start: *"..., hold short of runway two seven left, hold short of runway two
+seven center"*. If it goes over the same runway twice, you hear *"hold short of
+runway two seven left again"*. Read them all back. Ground does not send you to
+Tower for the first crossing until you have.
+
+Stop at each one. A clearance to cross is for one runway, one time. *"Continue
+taxi"* is never a clearance to cross, so after a hold for traffic Ground repeats
+the next hold short: *"continue taxi, hold short of runway two seven left"*.
+
+Cross only when Tower clears you across, and go promptly: the runway is held for
+you for a few minutes, not for good.
+
+If you have not moved when that time is up, or the runway is needed first, Tower
+takes the clearance back: *"cancel crossing clearance, hold position, hold short
+of runway 28R"*. Stay where you are and read it back. You do not have to ask
+again. Tower clears you across when the runway is free.
+
+### Turned for traffic
+
+While you are being vectored, Approach may turn you away from another aircraft:
+*"traffic, eleven o'clock, six miles, four thousand, E75L, turn right heading zero five
+zero"*. Turn promptly and read the heading back. It can point you away from the airport.
+You are given a heading back within a few minutes, so there is no need to ask.
+
+### Turned back on an approach
+
+Being cleared for the approach is not always the last word.
+
+- **If you fly away from the approach you were cleared for**, Approach cancels it and
+  brings you round again: *"cancel approach clearance, turn right heading one zero
+  zero"*. Fly the heading, read it back, and expect a new clearance later. You do not
+  hear this while you are turning on or once you are lined up.
+- **If you are too close behind or beside another arrival**, Tower can send you around
+  from as far as six miles out. Go around as you would from lower down.
+
 ### Asking questions
 
 You can ask a controller things beyond the usual calls: *"what's the weather at

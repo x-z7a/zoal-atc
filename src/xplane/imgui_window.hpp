@@ -4,6 +4,7 @@
 #include <XPLMDisplay.h>
 
 #include <functional>
+#include <optional>
 #include <utility>
 
 struct ImGuiContext;
@@ -42,6 +43,9 @@ public:
     // to the sim (XPLMDisplay.h, xplm_WindowDecorationNone). For things drawn
     // over the world, like the traffic tags; it may cover the whole screen.
     bool overlay = false;
+    // Keep a flight overlay on one X-Plane full-screen monitor, so its
+    // drawing callback receives the view for that monitor.
+    std::optional<int> fullscreen_monitor;
   };
 
   // Created hidden, at the given global boxel rectangle (y up).

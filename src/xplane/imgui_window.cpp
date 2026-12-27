@@ -97,6 +97,10 @@ ImguiWindow::ImguiWindow(int left, int top, int right, int bottom,
   }
   params.contentType = xplm_WindowContentTypePanelGraphics;
   window_ = XPLMCreateWindowEx(&params);
+  if (window_ && options_.fullscreen_monitor) {
+    XPLMSetWindowPositioningMode(window_, xplm_WindowFullScreenOnMonitor,
+                                 *options_.fullscreen_monitor);
+  }
   if (window_ && options_.resizable) {
     XPLMSetWindowResizingLimits(window_, options_.min_width, options_.min_height,
                                 100000, 100000);

@@ -24,7 +24,7 @@ struct PlacedLabel {
 };
 
 // Draws every tag into the current ImGui context, which must cover the whole
-// screen and take no input.
+// simulator view and take no input.
 void draw_traffic_labels(std::vector<PlacedLabel> labels, gui::HudTheme theme,
                          const Typeface &face);
 
