@@ -148,7 +148,7 @@ below; small fields combine some of these.
 | Pushback | Ground (or Apron) | *"Ground, Delta 123, gate B4, request pushback"* | Push approval, or a wait for traffic. |
 | Taxi | Ground | *"Ground, Delta 123, ready to taxi"* | Runway, taxi route and hold short. Read back the runway, the route and **every hold short**. |
 | Takeoff | Tower | *"Tower, Delta 123, holding short runway 22L, ready"* | Line up and wait, or the takeoff clearance with the wind. |
-| Climb | Departure | Check in with your altitude | Radar identification, climbs, headings, traffic, and a handoff to Center. |
+| Climb | Departure, on the frequency Tower gives you (at a busy field it may not be the one in your clearance) | Check in with your altitude | Radar identification, climbs, headings, traffic, and a handoff to Center. |
 | Cruise | Center | Check in with your level | Levels, direct-to on your route, traffic, the descent, and the next centre. |
 | Oceanic | Oceanic | Position reports over each reporting point | Report acknowledgements, levels and the handoff at the edge of the ocean area. No radar. |
 | Arrival | Approach | Check in with your altitude and the ATIS or "have the field" | Vectors, descents, speeds, the approach clearance and a handoff to Tower. |
