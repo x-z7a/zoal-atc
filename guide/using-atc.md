@@ -250,12 +250,23 @@ speeds, frequencies, runways, hold shorts, squawk codes and clearances.
 - **Not understood** — "say again". Say it again.
 - **No readback** — after a while the controller reminds you.
 
+### Your departure runway
+
+At a field with parallel runways you may be given another departure runway than the one in
+your flight plan. Departures leave from the side their departure procedure turns to, or
+from the runway with more room when it goes nearly straight ahead. If you need a certain
+runway, ask Ground for it by name when you ask for taxi.
+
 ### Waiting to take off
 
 Call ready when you are near the runway. If you call from farther back, or others are
 ahead of you on the taxiway, Tower answers *"hold short of runway two seven left"*.
 Read it back and keep following the line. You do not have to call again: the takeoff
 clearance comes when you are first.
+
+You may also hear *"hold short of runway two two left, landing traffic"* when the arrival
+is for another runway. Its path passes low over yours. The takeoff clearance follows once
+it is past, without another call.
 
 If you are cleared but have stopped behind another aircraft, Tower takes the clearance
 back: *"cancel takeoff clearance, hold position, hold short of runway two seven left,
@@ -295,6 +306,10 @@ route never goes over the runway, Tower says *"proceed past the runway two eight
 right hold line"* and not *"cross"*. Go on along your taxiway, and stay off the
 runway.
 
+On the way to takeoff your taxi may also cross the runway you will depart from. Tower
+clears you across it first. That is not your takeoff clearance: taxi on to the hold short
+and wait for it.
+
 ### Radar contact after takeoff
 
 In the United States and the United Kingdom, Departure says *"radar contact"*
@@ -302,12 +317,18 @@ In the United States and the United Kingdom, Departure says *"radar contact"*
 position. You are told where you are if the controller did not see you leave the
 runway, and at fields in other countries.
 
+Some departure procedures publish no altitude to climb to. On those, Departure gives you a
+climb when you check in.
+
 ### Turned for traffic
 
 While you are being vectored, Approach may turn you away from another aircraft:
 *"traffic, eleven o'clock, six miles, four thousand, E75L, turn right heading zero five
 zero"*. Turn promptly and read the heading back. It can point you away from the airport.
 You are given a heading back within a few minutes, so there is no need to ask.
+
+Such a warning replaces any older heading, altitude or taxi that had not been said yet.
+You are given a new one afterwards, so follow the warning and wait.
 
 ### Turned back on an approach
 
