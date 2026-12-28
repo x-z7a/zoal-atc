@@ -86,6 +86,13 @@ differences from how a European or Asian unit really works.
 - The traffic a controller sees is **other ZOAL ATC pilots and the console's own
   AI traffic**. The AI flights come from a real day's airline schedule, and
   they call the same controllers you do, on the radio, and do as they are told.
+- When you load in at a field, departures appear at their stands from 5 to 50
+  minutes before they take off, and call for their clearance one after another. A
+  quiet frequency at first is normal: it gets busier as their times come.
+- An AI flight that lands stays at its stand. If the schedule has a next flight
+  for that aircraft, it leaves on it later, under the new callsign. A parked
+  aircraft is only taken away when its stand is needed, or when there are too many
+  of them.
 - Controllers watch where every aircraft actually goes, not where it was told
   to go, so a deviation can be noticed.
 - Traffic from **other plugins** is invisible to controllers. See

@@ -257,6 +257,10 @@ your flight plan. Departures leave from the side their departure procedure turns
 from the runway with more room when it goes nearly straight ahead. If you need a certain
 runway, ask Ground for it by name when you ask for taxi.
 
+If the field changes runways while Ground is holding you on a taxiway, you get a new
+taxi with the reason first: *"runway change, taxi to runway three four right via ..."*.
+Read back the new route and forget the old one.
+
 ### Waiting to take off
 
 Call ready when you are near the runway. If you call from farther back, or others are
