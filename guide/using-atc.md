@@ -280,6 +280,11 @@ Read it back as usual. If you are still short of the runway and nothing is heard
 you, Tower takes the clearance back: *"cancel takeoff clearance, hold position, hold
 short of runway two seven left"*. Read that back, or call ready again.
 
+If another aircraft on its way in has an emergency, Tower may hold you: *"hold position,
+emergency traffic on final"*. Stay where you are. You do not have to call again: the
+takeoff clearance comes once that aircraft is down and off the runway, or has gone
+somewhere else.
+
 ### Crossing a runway
 
 If your route goes over more than one runway, Ground names every hold short at
@@ -309,6 +314,13 @@ runway.
 On the way to takeoff your taxi may also cross the runway you will depart from. Tower
 clears you across it first. That is not your takeoff clearance: taxi on to the hold short
 and wait for it.
+
+### Leaving the runway beside another one
+
+Some parallel runways are so close that you cannot stop between them. When you have
+slowed down after landing, Tower tells you *"hold short of runway one six right"*. Read it
+back, and stop before that runway's hold line when you turn off. If you leave on the other
+side, there is nothing to stop for.
 
 ### Radar contact after takeoff
 
@@ -350,6 +362,12 @@ again"*. The controller answers from what that position knows.
 Questions take a moment of thinking, so you will often hear **"stand by"** first
 and the answer a little later. If the controller cannot help, you hear
 **"unable"**, often with who can help or what to ask for instead.
+
+Ask Center for the ATIS of a field and you hear the runways in use there. A field that
+uses several is given as *"landing runways three five left and three five right, departing
+runways three four left and three four right"*. When a field changes runways, everybody on
+the frequency hears the new ones the same way. Your own runway is always the one your
+controller gives you.
 
 ### Emergencies
 
