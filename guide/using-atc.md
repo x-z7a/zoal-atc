@@ -289,6 +289,12 @@ takes the clearance back: *"cancel crossing clearance, hold position, hold short
 of runway 28R"*. Stay where you are and read it back. You do not have to ask
 again. Tower clears you across when the runway is free.
 
+Some taxiways run beside a runway, or under its approach, and have that runway's
+hold line drawn across them. Ground tells you to hold short there as well. If your
+route never goes over the runway, Tower says *"proceed past the runway two eight
+right hold line"* and not *"cross"*. Go on along your taxiway, and stay off the
+runway.
+
 ### Radar contact after takeoff
 
 In the United States and the United Kingdom, Departure says *"radar contact"*
