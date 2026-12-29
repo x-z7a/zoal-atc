@@ -106,8 +106,14 @@ public:
       if (beacon_came_on) {
         armed_s_ = 0.0;
       }
+      // Only the beacon going off or a move forward calls it off: a jitter in
+      // the position starts the standing time again, not the whole wait.
       if (armed_s_ >= 0.0) {
-        armed_s_ = beacon && std::hypot(vx_, vz_) < 0.1 ? armed_s_ + dt_s : -1.0;
+        if (!beacon || forward > 0.4) {
+          armed_s_ = -1.0;
+        } else {
+          armed_s_ = std::hypot(vx_, vz_) < 0.1 ? armed_s_ + dt_s : 0.0;
+        }
       }
       if (backing_s_ < 0.7 && armed_s_ < kBeforePushS) {
         return std::nullopt;
@@ -126,9 +132,10 @@ public:
     if (phase_ == Phase::Pushing) {
       moved_ = moved_ || forward < -0.25;
       still_s_ = moved_ && std::hypot(vx_, vz_) < 0.1 ? still_s_ + dt_s : 0.0;
-      // A push that never starts is given up.
+      // Standing still ends a push only once it has begun; one that never does
+      // is given up when the beacon goes off, or after kGiveUpS.
       waited_s_ = moved_ ? 0.0 : waited_s_ + dt_s;
-      if (forward > 0.4 || still_s_ > 10.0 || waited_s_ > 60.0 || (!moved_ && !beacon)) {
+      if (forward > 0.4 || still_s_ > 10.0 || waited_s_ > kGiveUpS || (!moved_ && !beacon)) {
         phase_ = Phase::Leaving;
         leaving_s_ = parked_s_ = 0.0;
         remember(0.0);
@@ -170,6 +177,8 @@ private:
   enum class Phase { Away, Pushing, Leaving };
   // How long the aircraft stands with its beacon on before the tug is shown.
   static constexpr double kBeforePushS = 2.0;
+  // How long a tug waits for a push that does not start.
+  static constexpr double kGiveUpS = 60.0;
   struct Point {
     double x = 0.0, z = 0.0;
   };

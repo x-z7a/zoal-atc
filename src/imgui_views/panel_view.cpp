@@ -2643,6 +2643,20 @@ void calls_settings(Flow &flow, PanelSession &session, const Ui &inner,
   flow.end_setting();
 
   flow.begin_setting();
+  flow.label(tr("Pushback tug"));
+  flow.gap();
+  const bool tug = session.pushback_tug();
+  if (button(inner, "pushback_tug", ImVec2(flow.x + 2.0f, flow.y),
+             ImVec2(button_width(inner, tr("Off")) + 12.0f, kButtonHeight), tug ? tr("On") : tr("Off"),
+             tug ? Variant::filled : Variant::outlined, session.settings_loaded())) {
+    flow.ui.later([&session, tug, steady] { session.set_pushback_tug(!tug, steady); });
+  }
+  flow.y += kButtonHeight;
+  flow.gap();
+  flow.help(tr("Shows a tug at the other aircraft while they push back."));
+  flow.end_setting();
+
+  flow.begin_setting();
   flow.label(tr("Typing line on the HUD"));
   flow.gap();
   const bool typing = session.hud_typing();

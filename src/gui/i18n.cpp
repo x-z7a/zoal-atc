@@ -202,6 +202,11 @@ const Row kRows[] = {
      "Fisso mostra sempre tutto l'HUD. Ridotto mostra solo la sua barra, e si apre quando lo "
      "punti e per un po' dopo che un controllore ti chiama. In entrambi i casi, trascina la "
      "barra per mettere l'HUD in qualsiasi punto dello schermo."},
+    {"Pushback tug", "Tractor de pushback", "Tracteur de repoussage", "Trattore per il pushback"},
+    {"Shows a tug at the other aircraft while they push back.",
+     "Muestra un tractor en las otras aeronaves durante el pushback.",
+     "Affiche un tracteur auprès des autres avions pendant leur repoussage.",
+     "Mostra un trattore agli altri aerei durante il pushback."},
     {"Typing line on the HUD", "Línea de escritura en el HUD", "Ligne de saisie sur le HUD",
      "Riga di scrittura sull'HUD"},
     {"A line under the HUD's bar to type a call in and send with Enter, without opening this panel. "

@@ -163,6 +163,7 @@ public:
   // Whether fuel is shown in pounds rather than kilograms.
   bool fuel_in_lb() const { return fuel_in_lb_; }
   bool hud_typing() const { return hud_typing_; }
+  bool pushback_tug() const { return pushback_tug_; }
   bool hud_transcript() const { return hud_transcript_; }
   bool hud_overheard() const { return hud_overheard_; }
   // Home's radio log keeps only this cockpit's exchanges with ATC.
@@ -226,6 +227,7 @@ public:
   void set_logbook_keep(std::uint64_t keep, std::uint64_t steady_ms);
   void set_fuel_in_lb(bool in_lb, std::uint64_t steady_ms);
   void set_hud_typing(bool on, std::uint64_t steady_ms);
+  void set_pushback_tug(bool on, std::uint64_t steady_ms);
   void set_hud_transcript(bool on, std::uint64_t steady_ms);
   void set_hud_overheard(bool on, std::uint64_t steady_ms);
   void set_radio_own_only(bool on, std::uint64_t steady_ms);
@@ -309,6 +311,7 @@ private:
   std::uint64_t logbook_keep_ = 20;
   bool fuel_in_lb_ = false;
   bool hud_typing_ = true;
+  bool pushback_tug_ = true;
   bool hud_transcript_ = true;
   bool hud_overheard_ = true;
   bool radio_own_only_ = false;

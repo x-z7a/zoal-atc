@@ -44,6 +44,7 @@ bool g_auto_readback = false;
 std::uint64_t g_logbook_keep = zoal_atc::gui::Logbook::kDefaultKeep;
 bool g_group_flight = false;
 std::string g_own_callsign;
+bool g_pushback_tug = true;
 
 namespace {
 
@@ -133,6 +134,7 @@ std::string settings_json() {
       << R"(","myVoice":)" << g_my_voice
       << R"(,"autoReadback":)" << (g_auto_readback ? "true" : "false")
       << R"(,"hudTyping":)" << (g_hud_typing ? "true" : "false")
+      << R"(,"pushbackTug":)" << (g_pushback_tug ? "true" : "false")
       << R"(,"hudTranscript":)" << (g_hud_transcript ? "true" : "false")
       << R"(,"hudOverheard":)" << (g_hud_overheard ? "true" : "false")
       << R"(,"radioOwnOnly":)" << (g_radio_own_only ? "true" : "false")
@@ -187,6 +189,7 @@ void load_call_settings(const std::string &text) {
       config_value(text, "stt_model").value_or(std::string()));
   g_stt_on_cpu = config_value(text, "stt_device").value_or("") == "cpu";
   g_hud_typing = config_value(text, "hud_typing").value_or("true") != "false";
+  g_pushback_tug = config_value(text, "pushback_tug").value_or("true") != "false";
   g_hud_transcript = config_value(text, "hud_transcript").value_or("true") != "false";
   g_hud_overheard = config_value(text, "hud_overheard").value_or("true") != "false";
   g_radio_own_only = config_value(text, "radio_own_only").value_or("false") == "true";
@@ -375,6 +378,7 @@ LocalAnswer save_settings(const std::string &payload_json) {
   };
   for (const Switch &s : {Switch{"autoReadback", "auto_readback", &g_auto_readback},
                           Switch{"hudTyping", "hud_typing", &g_hud_typing},
+                          Switch{"pushbackTug", "pushback_tug", &g_pushback_tug},
                           Switch{"hudTranscript", "hud_transcript", &g_hud_transcript},
                           Switch{"hudOverheard", "hud_overheard", &g_hud_overheard},
                           Switch{"radioOwnOnly", "radio_own_only", &g_radio_own_only}}) {
