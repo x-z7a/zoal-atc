@@ -220,6 +220,11 @@ nobody says anything. Nor do they on a ramp, or on pavement the scenery gives no
 Ground may tell you to hold some way before a junction where another aircraft is
 standing. Stop where you are and do not roll up to it: the room you leave lets it go.
 
+You can hear this right after your taxi, before you move: *"hold position, B38M ahead"*.
+Stay where you are until you hear *"continue taxi"*. The taxi itself can also name the
+aircraft: *"give way to the B739"*. Then stop short of the junction where it stands and go
+on once it has passed. Nobody calls you again for that.
+
 If you and another aircraft stand in each other's way, one of you is sent on after a
 minute or more with *"continue taxi"*. There can be little room between the wings: as
 little as 20 feet for an airliner like a 737. Go slowly and look out. If you do not think
@@ -369,6 +374,10 @@ While you are being vectored, Approach may turn you away from another aircraft:
 *"traffic, eleven o'clock, six miles, four thousand, E75L, turn right heading zero five
 zero"*. Turn promptly and read the heading back. It can point you away from the airport.
 You are given a heading back within a few minutes, so there is no need to ask.
+
+A heading that would lead you into somebody is not given. You then stay on the one you
+have for up to a few minutes, or get the new one with a climb: *"turn right heading one
+zero zero, climb and maintain five thousand"*.
 
 If one of you is already cleared for the approach, it is the other that is turned.
 
