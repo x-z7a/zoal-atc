@@ -45,6 +45,7 @@ bool g_auto_readback = false;
 std::uint64_t g_logbook_keep = zoal_atc::gui::Logbook::kDefaultKeep;
 bool g_group_flight = false;
 std::string g_own_callsign;
+bool g_pushback_tug = true;
 
 namespace {
 
@@ -174,18 +175,17 @@ std::string settings_json() {
       << zoal_atc::transport::reply_language(config_value(text, "language").value_or("en"))
       << R"(","myVoice":)" << g_my_voice << R"(,"autoReadback":)"
       << (g_auto_readback ? "true" : "false") << R"(,"hudTyping":)"
-      << (g_hud_typing ? "true" : "false") << R"(,"hudTranscript":)"
+      << (g_hud_typing ? "true" : "false") << R"(,"pushbackTug":)"
+      << (g_pushback_tug ? "true" : "false") << R"(,"hudTranscript":)"
       << (g_hud_transcript ? "true" : "false") << R"(,"hudOverheard":)"
       << (g_hud_overheard ? "true" : "false") << R"(,"radioOwnOnly":)"
       << (g_radio_own_only ? "true" : "false") << R"(,"groupFlight":)"
       << (g_group_flight ? "true" : "false") << R"(,"ownCallsign":")"
-      << zoal_atc::transport::json_escape(g_own_callsign) << R"(")"
-      << R"(,"hudMode":")" << g_hud_mode << R"(")"
-      << R"(,"hudLayout":")" << g_hud_layout << R"(")"
-      << R"(,"labelMode":")" << g_traffic_label_mode << R"(")"
-      << R"(,"hudRight":)" << g_hud_right << R"(,"hudTop":)" << g_hud_top << R"(,"logbookKeep":)"
-      << g_logbook_keep << R"(,"fuelUnit":")" << (g_fuel_in_lb ? "lb" : "kg") << R"(")"
-      << R"(,"sttModel":")"
+      << zoal_atc::transport::json_escape(g_own_callsign) << R"(")" << R"(,"hudMode":")"
+      << g_hud_mode << R"(")" << R"(,"hudLayout":")" << g_hud_layout << R"(")"
+      << R"(,"labelMode":")" << g_traffic_label_mode << R"(")" << R"(,"hudRight":)" << g_hud_right
+      << R"(,"hudTop":)" << g_hud_top << R"(,"logbookKeep":)" << g_logbook_keep
+      << R"(,"fuelUnit":")" << (g_fuel_in_lb ? "lb" : "kg") << R"(")" << R"(,"sttModel":")"
       << zoal_atc::models::stt_size_or_default(
              config_value(text, "stt_model").value_or(std::string()))
       << R"(","sttModelInUse":")" << stt_size_of(g_stt_model) << R"(","sttDevice":")"
@@ -198,8 +198,7 @@ std::string settings_json() {
       << taxi_lights_name(config_value(text, "taxi_lights").value_or(std::string()))
       << R"(","taxiPulse":)" << config_number(text, "taxi_lights_pulse", 20.0) << R"(,"clientId":")"
       << zoal_atc::transport::json_escape(config_value(text, "client_id").value_or(std::string()))
-      << R"(")"
-      << "}";
+      << R"(")" << "}";
   return out.str();
 }
 
@@ -232,6 +231,7 @@ void load_call_settings(const std::string &text) {
       config_value(text, "stt_model").value_or(std::string()));
   g_stt_on_cpu = config_value(text, "stt_device").value_or("") == "cpu";
   g_hud_typing = config_value(text, "hud_typing").value_or("true") != "false";
+  g_pushback_tug = config_value(text, "pushback_tug").value_or("true") != "false";
   g_hud_transcript = config_value(text, "hud_transcript").value_or("true") != "false";
   g_hud_overheard = config_value(text, "hud_overheard").value_or("true") != "false";
   g_radio_own_only = config_value(text, "radio_own_only").value_or("false") == "true";
@@ -438,6 +438,7 @@ std::optional<LocalAnswer> save_hud_choices(const std::string &payload_json) {
   };
   for (const Switch &s : {Switch{"autoReadback", "auto_readback", &g_auto_readback},
                           Switch{"hudTyping", "hud_typing", &g_hud_typing},
+                          Switch{"pushbackTug", "pushback_tug", &g_pushback_tug},
                           Switch{"hudTranscript", "hud_transcript", &g_hud_transcript},
                           Switch{"hudOverheard", "hud_overheard", &g_hud_overheard},
                           Switch{"radioOwnOnly", "radio_own_only", &g_radio_own_only}}) {

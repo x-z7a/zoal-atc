@@ -269,6 +269,7 @@ if(ZOAL_ATC_BUILD_PLUGIN)
         src/xplane/traffic_labels.cpp
         src/xplane/traffic_layer.cpp
         src/xplane/traffic_renderer.cpp
+        src/xplane/pushback_tug.cpp
         src/xplane/taxi_lights.cpp
     )
 
@@ -451,6 +452,7 @@ if(ZOAL_ATC_BUILD_TESTS)
     endfunction()
 
     zoal_atc_add_test(zoal_atc_tests tests/push_to_talk_controller_test.cpp)
+    zoal_atc_add_test(zoal_atc_push_tug_tests tests/push_tug_test.cpp)
     zoal_atc_add_test(zoal_atc_telemetry_tests tests/telemetry_frame_test.cpp)
     zoal_atc_add_test(zoal_atc_ownship_identity_tests tests/ownship_identity_test.cpp)
     zoal_atc_add_test(zoal_atc_metar_tests tests/metar_test.cpp)

@@ -27,6 +27,9 @@ extern bool g_group_flight;
 // has typed none -- in which case the simulator's is reported whatever the mode.
 extern std::string g_own_callsign;
 
+// Whether a tug is drawn at AI aircraft pushing back.
+extern bool g_pushback_tug;
+
 // stt_size_of is the size a whisper model in the manifest is.
 std::string stt_size_of(const std::string &model);
 

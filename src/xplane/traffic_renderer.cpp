@@ -1,5 +1,7 @@
 #include "traffic_renderer.hpp"
 
+#include "pushback_tug.hpp"
+
 #include "zoal_atc/traffic/clock_sync.hpp"
 #include "zoal_atc/traffic/config_slew.hpp"
 #include "zoal_atc/traffic/ground_fit.hpp"
@@ -66,6 +68,7 @@ public:
   void UpdatePosition(float elapsed, int) override {
     auto s = registry_.state(id_, traffic::monotonic_seconds());
     if (!s) {
+      tug_.reset();
       SetVisible(false);
       return;
     }
@@ -79,6 +82,11 @@ public:
     SetLocation(s->lat_deg, s->lon_deg, s->alt_ft_msl, s->on_ground);
     fit_to_ground(s->on_ground, elapsed);
     SetHeading(static_cast<float>(s->heading_deg));
+    if (!pilot_) { // a real pilot's own sim has whatever tug it has
+      tug_.update({drawInfo.x, drawInfo.z, drawInfo.y - GetVertOfs(), s->heading_deg,
+                   acInfoTexts.icaoAcType, s->on_ground, (s->lights & traffic::kLightBeacon) != 0},
+                  probe_, elapsed);
+    }
     SetPitch(static_cast<float>(s->pitch_deg));
     SetRoll(static_cast<float>(s->roll_deg));
     SetGearRatio(static_cast<float>(s->gear));
@@ -150,6 +158,7 @@ private:
   float label_height_ = -1.0f;
   traffic::GroundFit fit_;
   traffic::ConfigSlew slew_;
+  PushbackTug tug_;
   XPLMProbeRef probe_ = nullptr;
   double clearance_m_ = 0.0; // 0 until probed: probe from the start
   int skipped_ = 0;
@@ -158,7 +167,10 @@ private:
 
 TrafficRenderer::TrafficRenderer(const traffic::TrafficRegistry &registry) : registry_(registry) {}
 
-TrafficRenderer::~TrafficRenderer() { remove_all(); }
+TrafficRenderer::~TrafficRenderer() {
+  remove_all();
+  PushbackTug::unload_shared();
+}
 
 void TrafficRenderer::apply(const traffic::TrafficRegistry::Changes &changes) {
   for (const auto &id : changes.removed) {

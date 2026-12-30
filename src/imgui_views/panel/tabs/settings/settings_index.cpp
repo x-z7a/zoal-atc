@@ -430,6 +430,15 @@ void draw_label_mode(Flow &flow, PanelSession &session, PanelViewState &) {
              });
 }
 
+void draw_pushback_tug(Flow &flow, PanelSession &session, PanelViewState &) {
+  const bool on = session.pushback_tug();
+  const std::uint64_t steady = steady_of(flow.canvas);
+  toggle_row(flow, "pushback_tug", tr("Pushback tug"),
+             tr("Shows a tug at the other aircraft while they push back."), on,
+             session.settings_loaded(),
+             [&session, steady](bool next) { session.set_pushback_tug(next, steady); });
+}
+
 void draw_radio_own_only(Flow &flow, PanelSession &session, PanelViewState &) {
   const bool on = session.radio_own_only();
   const std::uint64_t steady = steady_of(flow.canvas);
@@ -654,7 +663,9 @@ const std::vector<Section> &settings_sections() {
         {"label_mode", "Traffic labels", "labels callsign tags traffic other aircraft cockpit hide",
          "The callsign tags over other aircraft. Hide in cockpit leaves them for "
          "the views from outside, where they are read best, and off draws none.",
-         draw_label_mode}}},
+         draw_label_mode},
+        {"pushback_tug", "Pushback tug", "tug pushback tractor ground vehicle traffic",
+         "Shows a tug at the other aircraft while they push back.", draw_pushback_tug}}},
       {"Cockpit",
        {{"taxi_lights", "Taxi lights",
          "taxi lights greens lead on hold short runway taxiway route ground",
