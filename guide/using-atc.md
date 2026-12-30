@@ -242,6 +242,11 @@ its own fixes instead, ask: *"request direct TEFLY for the RNAV Zulu"*, or press
 close, too high or the turn is too sharp, the answer is "unable" and vectors. With
 no arrival in your flight plan you may be cleared direct without asking.
 
+At a busy airport in the United States landing on parallel runways, Approach tells
+you to expect the ILS even in good weather. Report the field in sight, or ask for
+the visual, if you want it. Your turn to base can come a little later than you
+expect, or with a climb, when it would lead you towards another arrival.
+
 A few airports, like Queenstown, have only approaches that **curve between
 mountains** down to the runway, and there you fly the published path:
 
@@ -354,6 +359,11 @@ In the United States and the United Kingdom, Departure says *"radar contact"*
 position. You are told where you are if the controller did not see you leave the
 runway, and at fields in other countries.
 
+In the United States, Approach also leaves out your position when Center handed
+you over on your assigned code. If your first call to Center asks for a level,
+*"radar contact"* comes in front of the answer: *"radar contact, climb and maintain
+flight level three five zero"*.
+
 Some departure procedures publish no altitude to climb to. On those, Departure gives you a
 climb when you check in.
 
@@ -417,6 +427,8 @@ Being cleared for the approach is not always the last word.
   the final and are brought back in lower.
 - **If you are too close behind or beside another arrival**, Tower can send you around
   from as far as six miles out. Go around as you would from lower down.
+- **After a go-around**, the first heading from Approach comes with an altitude to climb
+  to or maintain.
 
 ### Asking questions
 
