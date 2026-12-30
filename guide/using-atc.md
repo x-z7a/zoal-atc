@@ -375,9 +375,10 @@ While you are being vectored, Approach may turn you away from another aircraft:
 zero"*. Turn promptly and read the heading back. It can point you away from the airport.
 You are given a heading back within a few minutes, so there is no need to ask.
 
-A heading that would lead you into somebody is not given. You then stay on the one you
-have for up to a few minutes, or get the new one with a climb: *"turn right heading one
-zero zero, climb and maintain five thousand"*.
+Approach tries not to give a heading that leads you into somebody. You may stay on the one
+you have for up to a few minutes, or get the new one with a climb: *"turn right heading one
+zero zero, climb and maintain five thousand"*. It does not always find a clear one, so keep
+looking out.
 
 If one of you is already cleared for the approach, it is the other that is turned.
 
