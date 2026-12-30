@@ -256,7 +256,8 @@ mountains** down to the runway, and there you fly the published path:
 Read back what you were told, the way a real pilot would: altitudes, headings,
 speeds, frequencies, runways, hold shorts, squawk codes and clearances.
 
-- **Correct** — the controller carries on, often without a word.
+- **Correct** — the controller carries on, often without a word. Ground at an airport in
+  the United States says nothing at all. If it did not hear you, it reminds you.
 - **Wrong or incomplete** — the controller corrects you with the right
   instruction. A taxi readback without the hold short is always wrong.
 - **Not understood** — "say again". Say it again.
