@@ -233,6 +233,18 @@ void asks_before_starting_a_new_flight() {
   expect_true(menu.done() == HudAction::end_flight, "shows Started");
 }
 
+// In the air the armed button says what the next press drops (x-z7a/atc#1477).
+void an_armed_new_flight_in_the_air_says_what_it_drops() {
+  expect_true(std::string(confirm_new_flight_label(false)) == "Confirm", "on the ground");
+  expect_true(std::string(confirm_new_flight_label(true)) == "Drop clearance", "in the air");
+  HudMenu menu = ready_open_menu();
+  expect_true(!menu.airborne(), "on the ground until told");
+  menu.set_airborne(true);
+  expect_true(menu.airborne(), "told");
+  expect_true(menu.press_new_flight(kNow) == HudAction::none, "still arms first");
+  expect_true(menu.press_new_flight(kNow + 1'000) == HudAction::end_flight, "and still confirms");
+}
+
 void an_armed_new_flight_lapses() {
   HudMenu menu = ready_open_menu();
   menu.press_new_flight(kNow);
@@ -381,6 +393,7 @@ int main() {
   parses_iso8601();
   reloads_the_flight_plan();
   asks_before_starting_a_new_flight();
+  an_armed_new_flight_in_the_air_says_what_it_drops();
   an_armed_new_flight_lapses();
   opens_the_full_panel();
   shows_a_refusal_rather_than_pretending();

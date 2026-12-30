@@ -396,6 +396,7 @@ void tick_hud() {
     break;
   }
   session.set_holds_until_spoken(g_hud->cockpit.speaks_replies && g_hud->cockpit.speaks_replies());
+  session.set_airborne(g_hud->cockpit.airborne && g_hud->cockpit.airborne());
   if (g_hud->cockpit.radio) {
     const auto [com, active_hz] = g_hud->cockpit.radio();
     session.set_radio(com, active_hz, steady);

@@ -116,6 +116,10 @@ click **New flight → Confirm** and **Reload plan**. "New flight" tells ATC thi
 is a different flight and clears the radio log. Loading a new aircraft or moving
 to another airport usually does this for you.
 
+In the air the second press reads **Drop clearance** in place of **Confirm**.
+ATC then forgets your clearance and the level you filed, and you fly on unknown
+to it. Press it only if you mean that.
+
 ## If something is wrong
 
 | Problem | Check |

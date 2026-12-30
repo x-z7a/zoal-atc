@@ -481,6 +481,10 @@ const HudCallMenu *HudCalls::on(std::uint64_t frequency_hz) const {
   return nullptr;
 }
 
+const char *confirm_new_flight_label(bool airborne) {
+  return airborne ? "Drop clearance" : "Confirm";
+}
+
 std::string format_mhz(std::uint64_t frequency_hz) {
   const std::uint64_t khz = (frequency_hz + 500) / 1000;
   std::string mhz = std::to_string(khz / 1000) + ".";

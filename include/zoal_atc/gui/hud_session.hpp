@@ -201,6 +201,9 @@ public:
   // question. On only where the cockpit speaks replies; a line whose voice
   // never starts is shown after kHudHoldMs anyway.
   void set_holds_until_spoken(bool holds) { holds_until_spoken_ = holds; }
+  // Whether the aircraft is in the air: an armed "New flight" then says what
+  // it drops.
+  void set_airborne(bool airborne) { menu_.set_airborne(airborne); }
   // A controller's transmission started playing, or will not play at all: the
   // line with these words is shown now.
   void reply_spoken(const std::string &text, std::int64_t wall_ms);

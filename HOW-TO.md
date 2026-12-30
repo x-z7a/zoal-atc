@@ -133,7 +133,8 @@ plan**.
 
 1. File your new flight plan on SimBrief.
 2. In the **HUD menu**, click **New flight**, then click **Confirm**. This tells
-   ATC you are on a new flight and clears the old radio log.
+   ATC you are on a new flight and clears the old radio log. In the air the
+   second button reads **Drop clearance**: ATC forgets your clearance.
 3. Click **Reload plan** to fetch the plan you just filed.
 4. Check that the HUD shows your new callsign.
 

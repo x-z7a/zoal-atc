@@ -38,6 +38,8 @@ inline constexpr const char *kHudMenuDownCommand = "zoal_atc/menu_down";
 struct HudCockpit {
   // The COM the pilot transmits on (1 or 2) and its active frequency in Hz.
   std::function<std::pair<int, std::uint64_t>()> radio;
+  // Whether the aircraft is in the air, for what an armed "New flight" says.
+  std::function<bool()> airborne;
   // Whether the cockpit speaks replies, so the HUD waits for a reply's voice
   // before showing its words. Asked every frame: the voices load after the
   // HUD starts.

@@ -208,6 +208,10 @@ enum class HudAction { none, reload_plan, end_flight, open_panel };
 // How long "New flight" stays armed: it throws a clearance away, and must not
 // be one stray click. The same as the panel's.
 inline constexpr std::int64_t kHudArmedMs = 5'000;
+// What an armed "New flight" asks for: the key of its label, for tr(). In the
+// air the next press takes the clearance down with the flight, and the pilot
+// flies on with no strip (x-z7a/atc#1477), so the button says so.
+const char *confirm_new_flight_label(bool airborne);
 // How long a button shows what it just did, in place of its label.
 inline constexpr std::int64_t kHudDoneMs = 3'000;
 
@@ -237,6 +241,9 @@ public:
   bool open() const { return open_; }
   bool busy() const { return busy_; }
   bool armed() const { return armed_; }
+  // Whether the aircraft is in the air, for what the armed button says.
+  void set_airborne(bool airborne) { airborne_ = airborne; }
+  bool airborne() const { return airborne_; }
   // The action whose button shows its "done" label, or none.
   HudAction done() const { return done_; }
   const std::string &error() const { return error_; }
@@ -251,6 +258,7 @@ private:
   bool ready_ = false;
   bool busy_ = false;
   bool armed_ = false;
+  bool airborne_ = false;
   std::int64_t armed_at_ms_ = 0;
   HudAction done_ = HudAction::none;
   std::int64_t done_at_ms_ = 0;

@@ -36,7 +36,7 @@ std::vector<ActionButton> action_buttons(const Canvas &c, const HudSession &sess
   const bool started = menu.done() == HudAction::end_flight;
   buttons.push_back({"new_flight",
                      menu.armed() ? Icon::warn : (started ? Icon::check : Icon::plane),
-                     menu.armed() ? tr("Confirm") : (started ? tr("Started") : tr("New flight")),
+                     menu.armed() ? tr(gui::confirm_new_flight_label(menu.airborne())) : (started ? tr("Started") : tr("New flight")),
                      menu.new_flight_enabled(), menu.armed(), started});
   buttons.push_back(
       {"open_panel", Icon::panel, tr("Open panel"), menu.open_panel_enabled(), false, false});

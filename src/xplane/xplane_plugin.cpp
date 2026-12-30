@@ -150,6 +150,7 @@ void start_windows() {
     const int com = selected_com() == 2 ? 2 : 1;
     return std::make_pair(com, tuned_com_hz(com));
   };
+  cockpit.airborne = [] { return read_i(g_datarefs.onground_any) == 0; };
   cockpit.speak_own_call = speak_own_call;
   cockpit.controller_speech_pending = controller_speech_pending;
   // A pressed or typed call is keying up (x-z7a/atc#1143).

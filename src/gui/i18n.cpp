@@ -100,6 +100,8 @@ const Row kRows[] = {
     {" new transmissions", " transmisiones nuevas", " nouvelles transmissions",
      " nuove trasmissioni"},
     {"Confirm", "Confirmar", "Confirmer", "Conferma"},
+    {"Drop clearance", "Anular autorización", "Abandonner la clairance",
+     "Annulla autorizzazione"},
     {"New flight", "Nuevo vuelo", "Nouveau vol", "Nuovo volo"},
     {"Reload", "Recargar", "Recharger", "Ricarica"},
     {"Flight", "Vuelo", "Vol", "Volo"},
