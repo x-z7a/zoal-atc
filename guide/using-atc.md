@@ -215,6 +215,16 @@ Ground watches that you taxi the way you were sent.
 Another way round to the same place along the same taxiways is not a wrong turn, and
 nobody says anything. Nor do they on a ramp, or on pavement the scenery gives no name.
 
+### Passing other aircraft on a taxiway
+
+Ground may tell you to hold some way before a junction where another aircraft is
+standing. Stop where you are and do not roll up to it: the room you leave lets it go.
+
+If you and another aircraft stand in each other's way, one of you is sent on after a
+minute or more with *"continue taxi"*. There can be little room between the wings: as
+little as 20 feet for an airliner like a 737. Go slowly and look out. If you do not think
+you fit, stay where you are and say so.
+
 ### Asking for an approach
 
 Name the one you want: *"request RNAV Zulu runway 23"*, or press its button.
@@ -273,6 +283,10 @@ clearance comes when you are first.
 You may also hear *"hold short of runway two two left, landing traffic"* when the arrival
 is for another runway. Its path passes low over yours. The takeoff clearance follows once
 it is past, without another call.
+
+In poor weather you may line up beside a parallel runway that others are landing on:
+*"runway three four left, line up and wait"*. If the two runways are close together, Tower
+keeps you there until there is a gap between the arrivals. You do not have to call again.
 
 If you are cleared but have stopped behind another aircraft, Tower takes the clearance
 back: *"cancel takeoff clearance, hold position, hold short of runway two seven left,
@@ -338,6 +352,17 @@ runway, and at fields in other countries.
 Some departure procedures publish no altitude to climb to. On those, Departure gives you a
 climb when you check in.
 
+### Kept lower, or off a direct, for traffic
+
+If the climb goes through the level of somebody you would meet, you do not get it yet:
+
+- *"radar contact, unable flight level three four zero due traffic, expect higher"*: stay at
+  the level you were last cleared to.
+- *"climb and maintain three thousand, expect higher"*: climb that far.
+
+A direct can be refused the same way: *"unable direct WITNE due traffic"*. The rest of the
+climb comes by itself once the traffic is clear. For a direct you asked for, ask again.
+
 ### Turned for traffic
 
 While you are being vectored, Approach may turn you away from another aircraft:
@@ -345,8 +370,21 @@ While you are being vectored, Approach may turn you away from another aircraft:
 zero"*. Turn promptly and read the heading back. It can point you away from the airport.
 You are given a heading back within a few minutes, so there is no need to ask.
 
+If one of you is already cleared for the approach, it is the other that is turned.
+
 Such a warning replaces any older heading, altitude or taxi that had not been said yet.
 You are given a new one afterwards, so follow the warning and wait.
+
+### The altitude until you are established
+
+An approach clearance often comes with an altitude: *"maintain niner thousand until
+established on the localizer"*. It can be higher than you expect when somebody is below
+you. Keep it until you are on the final, even if the glidepath is already under you.
+
+If that leaves you too high, ask for the altitude you want: *"request seven thousand"*. Say
+the number, because *"request lower"* alone gets only *"roger"*. You get as much of it as
+is free, or *"unable seven thousand due traffic"*. If you cannot get down in time, go
+around.
 
 ### Turned back on an approach
 
@@ -356,6 +394,11 @@ Being cleared for the approach is not always the last word.
   brings you round again: *"cancel approach clearance, turn right heading one zero
   zero"*. Fly the heading, read it back, and expect a new clearance later. You do not
   hear this while you are turning on or once you are lined up.
+- **If you miss an approach you flew from your arrival or a fix, and tell nobody**, you hear
+  the same once you have climbed and are five miles or more past the runway. Say *"missed
+  approach"* yourself and you do not have to wait for it.
+- **If you are lined up but far too high**, you are not cleared. You get a heading away from
+  the final and are brought back in lower.
 - **If you are too close behind or beside another arrival**, Tower can send you around
   from as far as six miles out. Go around as you would from lower down.
 
