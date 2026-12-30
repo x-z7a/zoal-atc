@@ -70,6 +70,28 @@
         ]
       },
       {
+        "key": "deviation",
+        "label": "Weather deviation",
+        "sentence": "",
+        "options": [
+          {
+            "key": "deviation:left",
+            "label": "Left",
+            "sentence": "MONTREAL, TEST123, request deviation left of course for weather"
+          },
+          {
+            "key": "deviation:right",
+            "label": "Right",
+            "sentence": "MONTREAL, TEST123, request deviation right of course for weather"
+          },
+          {
+            "key": "deviation:either",
+            "label": "Either side",
+            "sentence": "MONTREAL, TEST123, request deviations left and right of course for weather"
+          }
+        ]
+      },
+      {
         "key": "ask:assigned_level_ft",
         "label": "Level?",
         "sentence": "MONTREAL, TEST123, confirm assigned level"

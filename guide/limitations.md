@@ -107,6 +107,9 @@ differences from how a European or Asian unit really works.
   same.
 - Weather is what **your simulator reports**. If you set the weather by hand,
   controllers report your weather, not the real world's.
+- Controllers have no weather radar. Center approves a
+  [deviation around weather](using-atc.md#going-around-weather) but cannot pick a
+  heading around it for you, and Departure and Approach do not take the request yet.
 - A service an airport publishes no frequency for is not staffed there. The
   controller above it works it instead (Center gives the clearance at a field
   with no tower), or nobody does. A field with no taxiway layout in its scenery

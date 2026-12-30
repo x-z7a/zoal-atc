@@ -63,7 +63,7 @@ say it: *"Ottawa Ground, Air Canada 21, ready to taxi"*.
 The controller on your frequency offers the calls that make sense right now as
 buttons on the HUD (*Calls by button*): **Check in**, **IFR clearance**,
 **Request pushback**, **Ready for departure**, **Read back**, **Say again**,
-**Position report**, and quick questions such as **Wind?**, **Squawk?**,
+**Position report**, **Weather deviation**, and quick questions such as **Wind?**, **Squawk?**,
 **Runway?** or **Taxi route?**. Some have options, such as which departure
 procedure or **No SID**.
 
@@ -151,7 +151,7 @@ below; small fields combine some of these.
 | Taxi | Ground | *"Ground, Delta 123, ready to taxi"* | Runway, taxi route and hold short. Read back the runway, the route and **every hold short**. |
 | Takeoff | Tower | *"Tower, Delta 123, holding short runway 22L, ready"* | Line up and wait, or the takeoff clearance with the wind. |
 | Climb | Departure, on the frequency Tower gives you (at a busy field it may not be the one in your clearance) | Check in with your altitude | Radar identification, climbs, headings, traffic, and a handoff to Center. |
-| Cruise | Center | Check in with your level | Levels, direct-to on your route, traffic, the descent, and the next centre. |
+| Cruise | Center | Check in with your level | Levels, direct-to on your route, deviations around weather, traffic, the descent, and the next centre. |
 | Oceanic | Oceanic | Position reports over each reporting point | Report acknowledgements, levels and the handoff at the edge of the ocean area. No radar. |
 | Arrival | Approach | Check in with your altitude and the ATIS or "have the field" | Vectors, descents, speeds, the approach clearance and a handoff to Tower. |
 | Landing | Tower | *"Tower, Delta 123, ILS 24 at 8 miles"* | The landing clearance with the wind, or a go-around if the runway is not clear. |
@@ -384,6 +384,41 @@ If one of you is already cleared for the approach, it is the other that is turne
 
 Such a warning replaces any older heading, altitude or taxi that had not been said yet.
 You are given a new one afterwards, so follow the warning and wait.
+
+### Going around weather
+
+Center lets you leave your route to go around weather. Ask once you have checked in:
+
+- Press **Weather deviation** and choose **Left**, **Right** or **Either side**.
+- Or say or type it: *"Montreal Center, Air Canada 21, request deviation left of course for
+  weather"*, or *"request twenty degrees right for weather"*.
+
+![The HUD with Center: the Weather deviation button pressed, with Left, Right and Either side under the buttons](images/hud-weather-deviation.png)
+
+You choose the side and the heading. The controller does not see the storm cells, so you
+are not given headings around them. What you get is the approval and where to go
+afterwards:
+
+- *"deviation left of course approved, when able proceed direct BOOTH"*: go around, then
+  fly direct to that fix when you can. Read it back. There is nothing more to say.
+- *"deviations left and right of course approved, advise when able to proceed on course"*:
+  go around, and when you are back on your route press **Back on course** or say *"back on
+  course"*.
+- *"unable deviation right due traffic, two o'clock, niner miles, flight level three eight
+  zero, advise if able deviation left"*: somebody is on that side. Ask for the other side if
+  it works for you. A side with high ground you cannot be kept above is refused the same
+  way.
+
+**On an arrival you were descending via**, the deviation cancels it. You get an altitude
+instead: *"deviations left and right of course approved, descend and maintain flight level
+two four zero"*. Fly to that altitude, not the arrival's. The arrival is not given back by
+itself, because only you know when the weather is behind you. When it is, press **Rejoin
+arrival**, or say *"clear of weather, request direct"* and a fix on the arrival. You hear
+*"proceed direct RECEK, descend via the CSTAL three arrival"*, and the arrival's altitudes
+apply again.
+
+Only Center does this for now. Departure and Approach do not take a request to deviate
+yet.
 
 ### The altitude until you are established
 

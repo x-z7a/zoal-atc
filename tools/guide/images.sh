@@ -95,6 +95,11 @@ crop panel-update 1120x150+0+0
 png "$work/panel-update.ppm" panel-update
 
 hud hud-typing 2-ground "" "Ottawa Ground, TEST123, ready to taxi"
+
+# Center's Weather deviation choice, open. Taller than the other HUD shots so
+# the last option is not cut off.
+"$preview" "$fonts" "$work/hud-weather-deviation.ppm" hud graphite 760 342 1 "$scenes/6-center.json" deviation
+png "$work/hud-weather-deviation.ppm" hud-weather-deviation
 for scene in "$scenes"/*.json; do
   name=$(basename "$scene" .json)
   hud "hud-${name#*-}" "$name"
