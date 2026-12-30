@@ -384,7 +384,7 @@ you. Keep it until you are on the final, even if the glidepath is already under 
 If that leaves you too high, ask for the altitude you want: *"request seven thousand"*. Say
 the number, because *"request lower"* alone gets only *"roger"*. You get as much of it as
 is free, or *"unable seven thousand due traffic"*. If you cannot get down in time, press
-**Unable approach** if you have not read the clearance back yet, or else go around.
+**Unable approach** while the button is there, or else go around.
 
 ### Turned back on an approach
 
@@ -398,11 +398,11 @@ Being cleared for the approach is not always the last word.
   the same once you have climbed and are five miles or more past the runway. Say *"missed
   approach"* yourself and you do not have to wait for it.
 - **If you cannot fly the approach you were just cleared for**, because you are too high or
-  past where it begins, press **Unable approach** instead of reading the clearance back. You
+  past where it begins, press **Unable approach**, before or after you read it back. You
   hear *"cancel approach clearance"* with a heading, or *"roger"* and a heading a little
   later. Only the button does this: said or typed, it is not understood yet. The
-  button goes away once the clearance is read back, so with *Auto readback* on you have to
-  press it first.
+  button stays for about a minute after the readback, less if you are already coming down
+  the final. For an approach with a curved path (RF legs) it goes away at the readback.
 - **If you are lined up but far too high**, you are not cleared. You get a heading away from
   the final and are brought back in lower.
 - **If you are too close behind or beside another arrival**, Tower can send you around
