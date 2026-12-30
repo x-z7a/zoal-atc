@@ -52,7 +52,9 @@ The console is not open source yet, so if you are interested, contact us on
    It is large (about 600 MB unzipped), mostly the speech models.
 2. Unzip it. You get a folder called `zoal-atc`.
 3. Move that folder into `<X-Plane>/Resources/plugins/`. If an older version is
-   already there, **delete it first**. Do not merge the two folders.
+   already there, **delete it first**. Do not merge the two folders. Your
+   [logbook](panel-and-hud.md#logbook) is the `logbook` folder inside the old
+   one: move it into the new folder to keep your flights.
 
 Once installed, the Skunkcrafts Updater can keep the plugin up to date.
 
@@ -86,8 +88,9 @@ You only do this once; the plugin remembers it.
 1. File an IFR plan in SimBrief and generate the OFP.
 2. Load your aircraft at the departure airport.
 3. Check the **HUD** at the top right of the screen. It should show **your
-   callsign** and a connected console. If the callsign is missing or wrong,
-   open the HUD menu and click **Reload plan**.
+   callsign** with a green dot beside it, which means ATC is connected. If the
+   callsign is missing or wrong, open the HUD menu (the round button in its
+   bar) and click **Reload plan**.
 4. Tune Clearance Delivery (or Ground, if the airport has no Delivery) on COM1
    and make your first call:
 
@@ -108,6 +111,13 @@ it? In **Settings › Callsign**, turn on **Group flight mode** and type the
 callsign you want. ATC calls you that instead of the one SimBrief filed. Your
 filed plan, route and clearances are the same either way — the mode changes
 only your name, not what you are flying.
+
+## Finding your way around
+
+The HUD is what you fly with. The panel has the rest, on four tabs: **Home**
+(your flight and the radio log), **Traffic** (the aircraft around you),
+**Logbook** (your flights and hours) and **Settings**. See
+[The panel and the HUD](panel-and-hud.md).
 
 ## Starting another flight
 

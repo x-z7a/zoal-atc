@@ -39,7 +39,7 @@ section you were on back.
 | **Speech recognition** | Which whisper model hears you, and whether it runs on the GPU or the CPU. |
 | **HUD** | How the HUD is shown and arranged, what it says, how big it is, and where it sits on the screen. |
 | **Appearance** | The theme, and when the callsign tags over other aircraft are drawn. |
-| **Cockpit** | The taxi route lit in the cockpit once Ground has read it back. |
+| **Cockpit** | The taxi route Ground gave you, lit in the cockpit once you have read it back. |
 | **Logbook** | What the radio log keeps, and the fuel unit. |
 
 ![The panel's Settings tab with the HUD section chosen: the sections down the left with HUD highlighted, and on the right each setting as a label with its control on the same line and its help underneath](images/panel-settings-hud.png)

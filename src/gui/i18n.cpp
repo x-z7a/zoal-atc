@@ -206,14 +206,17 @@ const Row kRows[] = {
     {"Always", "Siempre", "Toujours", "Sempre"},
     {"Matching", "Coincidiendo", "Correspondant", "Corrispondente"},
     {"Pulse rate", "Velocidad del pulso", "Vitesse du pulse", "Velocità del pulsante"},
-    {"How fast the light runs along the greens toward the aircraft. 0 leaves them steady. Read "
+    {"How fast the light runs along the greens away from the aircraft. 0 leaves them steady. Read "
      "when "
      "X-Plane starts.",
-     "Lo rápido que corre la luz por los verdes hacia la aeronave. 0 las deja fijas. Se lee al "
+     "Lo rápido que corre la luz por los verdes alejándose de la aeronave. 0 las deja fijas. Se "
+     "lee al "
      "arrancar X-Plane.",
-     "La vitesse à laquelle la lumière court le long des verts vers l'appareil. 0 les laisse "
+     "La vitesse à laquelle la lumière court le long des verts en s'éloignant de l'appareil. 0 les "
+     "laisse "
      "fixes. Lu au démarrage de X-Plane.",
-     "Quanto in fretta la luce corre lungo i verdi verso l'aeromobile. 0 le lascia fisse. Letto "
+     "Quanto in fretta la luce corre lungo i verdi allontanandosi dall'aeromobile. 0 le lascia "
+     "fisse. Letto "
      "all'avvio di X-Plane."},
     {"Steady", "Fijo", "Fixe", "Fisso"},
     {" /s", " /s", " /s", " /s"},

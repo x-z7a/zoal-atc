@@ -39,10 +39,11 @@ The full steps are in [INSTALL.md](INSTALL.md#install). In short:
 4. You should see the zoal-atc **HUD** in the top right corner of the screen.
    The full **panel** opens from **Plugins → zoal-atc → Toggle Panel**, or
    from **Open panel** in the HUD menu. Drag the HUD's bar to put it anywhere
-   on the screen. In the panel, **Settings → Appearance → HUD** chooses
+   on the screen. In the panel, **Settings → HUD → Mode** chooses
    **Fixed** (the whole HUD, always) or **Minimized** (only its bar, opening
-   when you point at it or a controller calls you), and **Move back to the
-   corner** puts it back where it started.
+   when you point at it or a controller calls you), **Layout** chooses
+   vertical or horizontal, and **Move back to the corner** puts it back where
+   it started.
 
 You need **X-Plane 12.4.4 or newer**. On a Mac, allow X-Plane to use the
 microphone when asked. You can also turn this on later under System Settings →
@@ -71,8 +72,8 @@ without a security warning.
   flight plan: your route, cruise altitude, departure and destination. Without
   one, ATC has nothing to clear you on. A free account at
   [simbrief.com](https://www.simbrief.com/) is enough.
-- **An IFR flight plan.** Only IFR flights are supported for now. VFR is not
-  supported yet.
+- **An IFR flight plan.** IFR is what zoal-atc is built around. VFR is only
+  partly supported.
 - **Up-to-date navigation data (recommended).** We recommend using the latest
   AIRAC cycle, both in SimBrief and in X-Plane (for example through
   Navigraph). ATC assigns current departure and arrival procedures and
@@ -97,8 +98,16 @@ token), and there is a config file in X-Plane's `Output/preferences` folder.
 to our hosted ATC server. Those settings are only for people who run their own
 server (see [section 9](#9-running-the-server-yourself)).
 
-The only other setting you might want is the **theme** (Graphite, Daylight or
-Night) under **Settings → Appearance**.
+The other settings you might want are the **theme** (Graphite, Daylight or
+Night) under **Settings → Appearance**, and how the HUD looks under
+**Settings → HUD**. If you are looking for one, type a word into **Search
+settings**.
+
+The panel has two more tabs. **Traffic** lists the aircraft around you; click
+one to track it, double-click to follow it with a chase camera. **Logbook**
+keeps every flight you finish, with your hours and each flight's radio log.
+The [pilot's guide](https://x-z7a.github.io/zoal-atc/panel-and-hud/) shows
+both.
 
 If the sim stutters each time you let go of push-to-talk, set
 **Settings → Speech recognition → Runs on** to **CPU**. If ATC often mishears
@@ -166,7 +175,9 @@ Tips:
   frequency, so that radio's volume knob sets how loud they are.
 - What you said and what ATC answered also show in the HUD and in the panel's
   radio log. If the plugin heard you wrong, the log shows it.
-- You can also **type** a call in the panel's composer instead of speaking.
+- You can also **type** a call in the panel's composer instead of speaking,
+  or press one of the **buttons** the HUD offers for the calls that make sense
+  right now.
 
 ## 6. Which country's procedures?
 

@@ -53,7 +53,7 @@ Type a call instead of speaking it:
 - On the **HUD's typing line**, if you have it turned on in Settings
   (*Typing line on the HUD*), type and press **Enter**.
 
-![The HUD with "Ottawa Ground, TEST123, ready to taxi" typed on its typing line, above the buttons Ground offers](images/hud-typing.png)
+![The HUD with "Ground, TEST123, ready to taxi" typed on its typing line, above the buttons Ground offers](images/hud-typing.png)
 
 A typed call is treated exactly like a spoken one. Write it the way you would
 say it: *"Ottawa Ground, Air Canada 21, ready to taxi"*.
@@ -92,8 +92,13 @@ In the panel's **Settings**, open the **HUD** section and choose **Vertical** or
   buttons follow it in rows that wrap, which leaves more of the sky unobscured
   on a short screen.
 
+![The HUD in the horizontal layout with Tower: the bar and typing line across the top, the buttons in a row under them, and the takeoff clearance below](images/hud-horizontal.png)
+*The horizontal layout. The other HUD pictures in this guide show the vertical
+one.*
+
 The buttons do the same thing either way, and so does the call menu on a
-button.
+button. [The panel and the HUD](panel-and-hud.md#the-hud) has the rest of the
+HUD's settings: minimizing it, moving it and its size.
 
 ## Reply languages
 
@@ -125,8 +130,8 @@ knob sets how loud they are.
 the radio tuned there.**
 
 - Use the frequency the airport or airspace publishes, or the one the last
-  controller gave you. Your chart or FMS has them; the panel's *Facility* card
-  shows the station you are tuned to.
+  controller gave you. Your chart or FMS has them, and the panel's radio log
+  names the position behind every reply.
 - If you retune before a reply is said, you will not hear it. The controller
   knows it was not delivered and does not wait for a readback of something you
   never heard.
@@ -194,8 +199,11 @@ console's own controller tests, so the words and buttons are the real ones.
 If your client supports it, a taxi route you have read back is **lit in the
 cockpit**: follow the greens to the hold short. A brighter light runs along
 them, away from you, so you can tell them from the airport's own taxiway
-lights. `taxi_lights_pulse` in `zoal_atc.cfg` sets how fast, in lights a
-second (`20` by default, `off` for steady greens).
+lights, and a red stop bar marks the hold short. **Settings › Cockpit** has
+both choices: *Taxi lights* turns them off or lights them only when the route
+matches the runway ahead, and *Pulse rate* sets how fast the light runs (20
+lights a second by default, down to steady greens). Both are read when X-Plane
+starts.
 
 ### Taking a wrong turn
 
@@ -397,4 +405,4 @@ name another.
 - Say numbers the radio way: *"one two thousand"*, *"one one niner point five"*.
 - When unsure, ask: *"say again"* works for you too.
 
-Next: [Settings](settings.md).
+Next: [The panel and the HUD](panel-and-hud.md).

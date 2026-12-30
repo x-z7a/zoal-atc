@@ -15,7 +15,8 @@ console-side work.
 - `guide/`: the pilot's guide, published to GitHub Pages. Update it when
   something a pilot sees or does changes.
 - `docs/`: the wire protocol specs (`traffic-protocol.md`,
-  `taxi-route-protocol.md`) and the README's images. Not published.
+  `taxi-route-protocol.md`). Not published. The README's images are the
+  guide's, in `guide/images/`.
 - `DEVELOPMENT.md`: building, source layout and runtime behaviour.
 
 ## Rules

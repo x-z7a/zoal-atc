@@ -507,7 +507,7 @@ void draw_taxi_pulse(Flow &flow, PanelSession &session, PanelViewState &) {
   const bool can_fewer = !steady_lights;
   const bool can_more = steady_lights || pulse < 60.0 - 1e-6;
   stepper_row(flow, "taxi_pulse", tr("Pulse rate"),
-              tr("How fast the light runs along the greens toward the aircraft. "
+              tr("How fast the light runs along the greens away from the aircraft. "
                  "0 leaves them steady. Read when X-Plane starts."),
               steady_lights ? tr("Steady") : number(pulse) + tr(" /s"), can_fewer, can_more,
               [&session, pulse, steady](int direction) {
@@ -664,7 +664,7 @@ const std::vector<Section> &settings_sections() {
          "only when it does. Read when X-Plane starts.",
          draw_taxi_lights},
         {"taxi_pulse", "Pulse rate", "taxi lights pulse rate speed flash run greens animation",
-         "How fast the light runs along the greens toward the aircraft. 0 leaves "
+         "How fast the light runs along the greens away from the aircraft. 0 leaves "
          "them steady. Read when X-Plane starts.",
          draw_taxi_pulse}}},
       {"Logbook",

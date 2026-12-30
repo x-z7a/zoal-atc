@@ -43,6 +43,7 @@ talk to ATC.
 
 If ZOAL ATC has no CSL models of its own, it uses the ones LiveTraffic, xPilot
 or IVAO already installed. It only reads those folders, so the other plugin is
-not affected, and it does not have to be running.
+not affected, and it does not have to be running. To use a folder of your own,
+see [Aircraft models](panel-and-hud.md#aircraft-models).
 
 Next: [About](about.md), including how AI was used to build ZOAL ATC.

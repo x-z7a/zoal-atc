@@ -9,7 +9,7 @@
 - About **600 MB** of disk for the plugin folder — the speech models are most of it.
 - A **[SimBrief](https://www.simbrief.com/) account and an IFR flight plan**
   filed there. The console reads your route, altitudes and airports from the
-  SimBrief OFP. Only IFR flights are supported for now.
+  SimBrief OFP. IFR is what it is built around; VFR is only partly supported.
 
 No cloud AI subscription is needed. Speech recognition and controller voices run
 in the plugin on your machine. The console's language model runs locally too:
@@ -25,11 +25,14 @@ on the hosted console, or on your own hardware if you run one yourself (see
 1. Download the archive for your platform (`zoal-atc-<platform>-<arch>.zip`) from
    [Releases](https://github.com/x-z7a/zoal-atc/releases) and unzip it.
 2. Move the `zoal-atc` folder into `<X-Plane>/Resources/plugins/`. Replace any
-   older copy entirely rather than merging into it.
+   older copy entirely rather than merging into it, but keep the old copy's
+   `logbook` folder if you want your flights: move it into the new one.
 3. Launch X-Plane. In **Settings → Keyboard** (or **Joystick**), bind:
    - `zoal_atc/ptt` — "zoal-atc: Push-to-Talk" (hold to transmit)
    - optionally `zoal_atc/gui_toggle` — toggle the radio panel
    - optionally `zoal_atc/hud_toggle` — toggle the radio HUD
+   - optionally `zoal_atc/traffic_labels_toggle` — show or hide the callsign
+     tags over other aircraft
    - optionally, to choose calls without the mouse: `zoal_atc/menu` (hold it
      to show the call menu, let go to make the lit call) with `zoal_atc/menu_up`
      and `zoal_atc/menu_down` to move the light. The joystick hat's up and
@@ -39,6 +42,8 @@ on the hosted console, or on your own hardware if you run one yourself (see
      does not move
 4. Open the panel with **Plugins → zoal-atc → Toggle Panel**. The HUD is shown at
    the top right of the screen; toggle it from **Plugins → zoal-atc → Toggle HUD**.
+   **Toggle Traffic Tags** in the same menu shows or hides the tags over other
+   aircraft.
 
 The folder you install looks like this:
 
@@ -74,7 +79,11 @@ install `curl` if your distribution does not.
   controller used, so that radio's volume knob controls them. Each position has
   its own voice.
 - **Type instead:** the panel's composer sends a typed transmission, or tunes
-  COM1.
+  COM1. The HUD has a typing line of its own, sent with Enter (**Settings → HUD
+  → Typing line on the HUD**).
+- **Or press a button:** the HUD offers the calls that make sense right now as
+  buttons, and makes the one you press in your own voice (**Settings → Voice →
+  My voice**). **Auto readback** there reads each clearance back for you.
 - **Flight plan (required):** before you call anyone, file an IFR plan on
   SimBrief and set your SimBrief pilot ID on **Settings → Flight plan**. The
   console fetches your newest OFP with that ID; until it has one, ATC has no
@@ -83,6 +92,18 @@ install `curl` if your distribution does not.
 - **New flight:** from the panel or the HUD menu, tells the console this is a
   different flight and clears the radio log.
 - **Theme:** Graphite, Daylight or Night, on **Settings → Appearance**.
+- **The HUD:** drag its bar to move it. **Settings → HUD** chooses vertical or
+  horizontal, fixed or minimized to its bar, its size, and what it shows.
+- **Traffic:** the panel's **Traffic** tab lists the aircraft around you. Click
+  one to track it, double-click to follow it with a chase camera. **CSL
+  models** there chooses the folder of aircraft models.
+- **Logbook:** the panel's **Logbook** tab has every flight you finish, with
+  totals, charts and each flight's radio log. The files are in the `logbook`
+  folder inside the plugin folder.
+- **Reply language:** English, Español, Français or Italiano, on **Settings →
+  Voice**. You still speak and type in English.
+- **Taxi lights:** a taxi route you have read back is lit in the cockpit view.
+  **Settings → Cockpit** turns it off or changes the pulse.
 - **Callsign:** on **Settings → Callsign**. ATC calls you the one your simulator
   reports, which comes from your SimBrief plan. To be called something else,
   turn on **Group flight mode** and type the callsign you want.
@@ -164,7 +185,9 @@ there is interest. When you do run one:
 `<X-Plane>/Output/preferences/zoal_atc.cfg` is written by the plugin on first
 run as a fully commented template, so it can be found where it is read. An
 existing file is never overwritten. Unknown keys are ignored, so a file written
-for a newer plugin does not stop an older one from starting.
+for a newer plugin does not stop an older one from starting. Every setting on
+the panel's Settings tab is a line here: the tab rewrites the line it changes
+and leaves the rest alone.
 
 | Key | Set by | Meaning |
 | --- | --- | --- |
@@ -174,6 +197,17 @@ for a newer plugin does not stop an older one from starting.
 | `group_flight` | you or the panel | `true` reports `own_callsign` to ATC instead of the callsign your simulator holds. See [Using it](#using-it). |
 | `own_callsign` | you or the panel | The callsign group flight mode reports. Upper cased, letters, digits and spaces, at most 12 characters. |
 | `panel_theme` | the panel | `graphite`, `daylight` or `night`. |
+| `language` | the panel | The language controllers answer in: `en`, `es`, `fr` or `it`. |
+| `my_voice`, `auto_readback` | the panel | The voice your button calls are spoken in, and whether clearances are read back for you. |
+| `hud_mode`, `hud_layout`, `hud_typing`, `hud_transcript`, `hud_overheard` | the panel | How the HUD is shown and what it says. See **Settings → HUD**. |
+| `hud_scale` | you or the panel | How big the HUD is drawn, `0.5` to `3` (`1.0` by default). Read at start. |
+| `hud_right`, `hud_top` | the plugin | Where you dragged the HUD to. |
+| `csl_path` | you or the panel | The folder of CSL aircraft models. Unset, the plugin uses its own `Resources/CSL` or the models another traffic plugin installed. |
+| `traffic_label_mode` | you or the panel | When the tags over other aircraft are drawn: `all`, `no_cockpit` or `off`. |
+| `taxi_lights` | you or the panel | The lit taxi route: `always` (the default), `matching` or `off`. Read at start. |
+| `taxi_lights_pulse` | you or the panel | Lights a second the pulse runs along the greens, `0.5` to `60` (`20` by default); `0` or `off` for steady greens. Read at start. |
+| `radio_own_only` | you or the panel | `true` keeps other aircraft out of the panel's radio log. |
+| `logbook_keep`, `fuel_unit` | the panel | How many flights' radio logs are kept, and `kg` or `lb` in the Logbook. |
 | `stt_model` | you or the panel | Which whisper model hears you: `small` (the default, shipped), `medium` or `large`. See [Speech recognition](#speech-recognition). |
 | `stt_device` | you or the panel | Where whisper runs: `gpu` (the default) or `cpu`. The GPU is Metal on macOS and Vulkan on Windows and Linux. |
 | `client_id` | the plugin | Identity of this installation, generated on first run. The console uses it to tell aircraft apart; don't copy it to another machine. |

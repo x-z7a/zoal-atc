@@ -14,6 +14,7 @@ strict: true
 nav:
   - Quick start: index.md
   - How to use ATC: using-atc.md
+  - The panel and the HUD: panel-and-hud.md
   - Settings: settings.md
   - Limitations: limitations.md
   - Other traffic plugins: other-traffic.md

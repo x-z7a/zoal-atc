@@ -101,6 +101,9 @@ printf '%s\n' \
   '2. Open the panel with Plugins > zoal-atc > Toggle Panel.' \
   '3. Bind the X-Plane command zoal_atc/ptt to your push-to-talk input.' \
   '' \
+  'The pilot'"'"'s guide, with a first flight step by step, is at' \
+  'https://x-z7a.github.io/zoal-atc/' \
+  '' \
   'The plugin talks to the hosted zoal-atc console at wss://atc.zoal.app/plugin.' \
   'That is the default and needs no setup. To use a console you run yourself,' \
   'set url in <X-Plane>/Output/preferences/zoal_atc.cfg, which the plugin' \
