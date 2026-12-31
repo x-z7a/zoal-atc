@@ -4,6 +4,7 @@
 #include "zoal_atc/gui/flight_stats.hpp"
 #include "zoal_atc/telemetry/flight_timer.hpp"
 
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <deque>
@@ -115,8 +116,14 @@ private:
   void prune(const std::string &dir) const;
   void read_flights();
 
+  [[nodiscard]] std::string callsign() const;
+
   std::string root_;
   mutable std::mutex mutex_;
+  // The callsign under a lock of its own, and the revision atomic: the flight
+  // loop sets one and reads the other, and must not wait behind mutex_ while
+  // another thread holds it to write a log to disk.
+  mutable std::mutex callsign_mutex_;
   std::string callsign_;
   std::string language_ = "en";
   bool fuel_in_lb_ = false;
@@ -125,7 +132,7 @@ private:
   // The plan each of the flight's files was last given.
   std::unordered_map<std::string, std::string> headed_;
   std::vector<LoggedFlight> flights_;
-  std::uint64_t flights_revision_ = 0; // zero until flights.csv is read
+  std::atomic<std::uint64_t> flights_revision_{0}; // zero until flights.csv is read
   std::size_t keep_ = kDefaultKeep;
   std::unordered_set<std::string> written_;
   std::deque<std::string> written_order_;

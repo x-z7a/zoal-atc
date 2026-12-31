@@ -14,6 +14,15 @@ The aircraft adds `traffic_v1` to `capabilities` in its `hello`. The console
 sends `traffic` frames only on sockets that declared it. The plugin declares it
 once it has CSL models to draw with, re-dialling if they are found later.
 
+With it the plugin declares `traffic_far_v1`: it draws only the aircraft near
+the camera and keeps the rest on TCAS and in the panel's Traffic tab. The
+console sends such a socket every aircraft flown around it, out to 85 NM, which
+takes in the ones the pilot only hears on the radio; a socket without it is
+sent 30 NM, because that client draws whatever it is sent. The frame is the
+same either way. The plugin draws a model within 20 NM of the camera and lets
+it go past 22 (`traffic::DrawRange`), and always draws the one tracked in the
+panel.
+
 ## Console → aircraft: `traffic`
 
 Carries what is new about the aircraft near this one; a frame may be partial.

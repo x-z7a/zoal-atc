@@ -74,6 +74,11 @@ std::optional<Sample> TrafficRegistry::state(const std::string &id, double local
   return found->second.smoother.evaluate(render_time(found->second, local_time_s));
 }
 
+const Identity *TrafficRegistry::identity(const std::string &id) const {
+  auto found = tracks_.find(id);
+  return found == tracks_.end() ? nullptr : &found->second.identity;
+}
+
 void TrafficRegistry::for_each(const std::function<void(const Identity &)> &fn) const {
   for (const auto &[id, track] : tracks_) {
     fn(track.identity);

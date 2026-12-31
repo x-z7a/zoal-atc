@@ -46,3 +46,17 @@ or IVAO already installed. It only reads those folders, so the other plugin is
 not affected, and it does not have to be running.
 
 Next: [About](about.md), including how AI was used to build ZOAL ATC.
+
+## What is drawn, and what is only on TCAS
+
+The console sends your cockpit every aircraft it is flying around you, out to
+about 85 NM. That includes the ones too far away to see that you hear on your
+frequency.
+
+- **All of them are on your TCAS** and in the panel's **Traffic** tab, so an
+  aircraft you hear checking in is one you can find.
+- **Only the ones within about 20 NM of your view are drawn.** Farther off an
+  airliner is a pixel or two, and drawing a hundred of them costs frame rate
+  for nothing.
+- The aircraft you **track** in the Traffic tab is always drawn, however far,
+  and so is one you follow with the camera.

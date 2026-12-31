@@ -34,6 +34,9 @@ void set_enabled(bool enabled); // with the traffic layer
 // overlays outright; `no_cockpit` keeps them and skips the views from inside
 // the aircraft, each as its own draw callback asks.
 void set_mode(gui::LabelMode mode);
+// Whether there is any aircraft to tag. With none the overlays are hidden, so
+// no view draws an empty one every frame.
+void set_populated(bool populated);
 void tick(); // flight loop: monitor layout, size and density
 
 } // namespace zoal_atc::xplane::traffic_labels

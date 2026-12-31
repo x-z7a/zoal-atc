@@ -37,6 +37,7 @@ public:
     std::string id;
     double x = 0.0, y = 0.0, z = 0.0;
     double camera_distance_m = 0.0;
+    traffic::Sample sample; // the state drawn this frame
   };
   [[nodiscard]] std::vector<Anchor> anchors() const;
 

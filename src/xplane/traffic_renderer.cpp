@@ -4,13 +4,16 @@
 
 #include "zoal_atc/traffic/clock_sync.hpp"
 #include "zoal_atc/traffic/config_slew.hpp"
+#include "zoal_atc/traffic/draw_range.hpp"
 #include "zoal_atc/traffic/ground_fit.hpp"
+#include "zoal_atc/traffic/terrain_cache.hpp"
 
 #include "XPLMScenery.h"
 #include "XPMPAircraft.h"
 #include "XPMPMultiplayer.h"
 
 #include <cstring>
+#include <optional>
 
 namespace zoal_atc::xplane {
 
@@ -60,6 +63,9 @@ public:
   }
   void forget_label_height() { label_height_ = -1.0f; }
 
+  // The state drawn this frame, for the tag: nullptr before the first.
+  [[nodiscard]] const traffic::Sample *drawn() const { return drawn_ ? &*drawn_ : nullptr; }
+
   void set_tracked(bool tracked) {
     tracked_ = tracked;
     colour_label();
@@ -68,21 +74,32 @@ public:
   void UpdatePosition(float elapsed, int) override {
     auto s = registry_.state(id_, traffic::monotonic_seconds());
     if (!s) {
+      drawn_.reset();
       tug_.reset();
       SetVisible(false);
       return;
     }
     // Gear, flaps and spoilers at their real travel speeds (#52).
     s = slew_.update(*s, elapsed);
+    drawn_ = s;
     if (!IsVisible()) {
       SetVisible(true);
     }
     // Our own ground fit, not XPMP2's clamp, which only ever lifts.
     bClampToGround = false;
     SetLocation(s->lat_deg, s->lon_deg, s->alt_ft_msl, s->on_ground);
-    fit_to_ground(s->on_ground, elapsed);
+    // A model only near the camera (traffic::DrawRange). Farther off it stays
+    // on TCAS, which XPMP2 feeds from the position either way, and needs
+    // neither the terrain under it nor a tug.
+    const bool in_range = range_.update(GetCameraDist(), tracked_);
+    SetRender(in_range);
+    if (in_range) {
+      fit_to_ground(s->on_ground, elapsed);
+    }
     SetHeading(static_cast<float>(s->heading_deg));
-    if (!pilot_) { // a real pilot's own sim has whatever tug it has
+    if (!in_range) {
+      tug_.reset();
+    } else if (!pilot_) { // a real pilot's own sim has whatever tug it has
       tug_.update({drawInfo.x, drawInfo.z, drawInfo.y - GetVertOfs(), s->heading_deg,
                    acInfoTexts.icaoAcType, s->on_ground, (s->lights & traffic::kLightBeacon) != 0},
                   probe_, elapsed);
@@ -115,11 +132,28 @@ private:
   // (traffic::GroundFit). Far above the ground the terrain is probed only now
   // and then: a cruising aircraft has nothing to fit.
   void fit_to_ground(bool on_ground, float elapsed) {
+    terrain_.age(elapsed);
     const bool near_ground = on_ground || clearance_m_ < 1500.0 || fit_.offset() != 0.0;
     if (!near_ground && ++skipped_ < 30) {
       return;
     }
     skipped_ = 0;
+    const auto under = terrain_under();
+    if (!under) {
+      return;
+    }
+    const double terrain = *under + GetVertOfs();
+    clearance_m_ = drawInfo.y - terrain;
+    drawInfo.y = static_cast<float>(fit_.update(drawInfo.y, terrain, on_ground, elapsed));
+  }
+
+  // The terrain under the aircraft: the height last probed while it still
+  // holds (traffic::TerrainCache: a parked aircraft, or one too far off to
+  // see), else a probe. Nothing where the probe misses.
+  std::optional<double> terrain_under() {
+    if (const auto kept = terrain_.lookup(drawInfo.x, drawInfo.z, GetCameraDist())) {
+      return kept;
+    }
     if (probe_ == nullptr) {
       probe_ = XPLMCreateProbe(xplm_ProbeY);
     }
@@ -127,11 +161,11 @@ private:
     info.structSize = sizeof(info);
     if (probe_ == nullptr || XPLMProbeTerrainXYZ(probe_, drawInfo.x, drawInfo.y, drawInfo.z,
                                                  &info) != xplm_ProbeHitTerrain) {
-      return;
+      terrain_.forget();
+      return std::nullopt;
     }
-    const double terrain = static_cast<double>(info.locationY) + GetVertOfs();
-    clearance_m_ = drawInfo.y - terrain;
-    drawInfo.y = static_cast<float>(fit_.update(drawInfo.y, terrain, on_ground, elapsed));
+    terrain_.store(drawInfo.x, drawInfo.z, info.locationY);
+    return static_cast<double>(info.locationY);
   }
 
   // Cyan while the pilot tracks it from the panel's Traffic tab, green for a
@@ -157,6 +191,9 @@ private:
   bool tracked_ = false;
   float label_height_ = -1.0f;
   traffic::GroundFit fit_;
+  traffic::TerrainCache terrain_;
+  traffic::DrawRange range_;
+  std::optional<traffic::Sample> drawn_;
   traffic::ConfigSlew slew_;
   PushbackTug tug_;
   XPLMProbeRef probe_ = nullptr;
@@ -217,9 +254,13 @@ std::vector<TrafficRenderer::Anchor> TrafficRenderer::anchors() const {
     if (!aircraft->IsRendered()) {
       continue;
     }
+    const traffic::Sample *drawn = aircraft->drawn();
+    if (drawn == nullptr) {
+      continue;
+    }
     const XPLMDrawInfo_t &at = aircraft->drawInfo;
     out.push_back(
-        Anchor{id, at.x, at.y + aircraft->label_height(), at.z, aircraft->GetCameraDist()});
+        Anchor{id, at.x, at.y + aircraft->label_height(), at.z, aircraft->GetCameraDist(), *drawn});
   }
   return out;
 }

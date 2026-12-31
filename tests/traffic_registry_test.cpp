@@ -124,6 +124,17 @@ void each_target_is_drawn_at_its_own_delay() {
 
 } // namespace
 
+void a_track_is_known_by_its_id_while_it_is_there() {
+  TrafficRegistry registry;
+  registry.apply(frame_at(100, {target("a", 100, "A320")}), 10);
+  const auto *who = registry.identity("a");
+  require(who != nullptr, "a known track has no identity");
+  require(who->icao_type == "A320", "the identity is not the track's");
+  require(registry.identity("b") == nullptr, "an unknown track has an identity");
+  registry.apply(frame_at(101, {}, {"a"}), 11);
+  require(registry.identity("a") == nullptr, "a removed track still has an identity");
+}
+
 int main() {
   clock_takes_the_fastest_packet();
   added_remodelled_relabelled_removed();
@@ -131,6 +142,7 @@ int main() {
   own_aircraft_is_never_drawn();
   draws_behind_the_console_clock();
   each_target_is_drawn_at_its_own_delay();
+  a_track_is_known_by_its_id_while_it_is_there();
   std::cout << "traffic_registry_test: ok\n";
   return 0;
 }

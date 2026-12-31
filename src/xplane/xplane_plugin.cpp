@@ -62,6 +62,12 @@ constexpr const char *kNativePathsFeature = "XPLM_USE_NATIVE_PATHS";
 // (x-z7a/atc#1135).
 constexpr const char *kHeardAckCapability = "heard_ack_v1";
 
+// Declared with traffic_v1: this plugin draws only the aircraft near the
+// camera and keeps the rest on TCAS, so the console may send every aircraft
+// flown around this one, the ones only heard on the radio included
+// (docs/traffic-protocol.md).
+constexpr const char *kTrafficFarCapability = "traffic_far_v1";
+
 // The release tag this build was made from (CMakeLists.txt); "dev" when it was
 // built from a tree git could not describe.
 #ifdef ZOAL_ATC_VERSION
@@ -196,6 +202,7 @@ bool start_traffic(const std::string &plugin_root, const std::string &system_pat
   traffic_hooks.started = [] {
     if (g_websocket) {
       g_websocket->add_capability("traffic_v1");
+      g_websocket->add_capability(kTrafficFarCapability);
     }
   };
   return zoal_atc::xplane::traffic_layer::start(
@@ -264,6 +271,7 @@ PLUGIN_API int XPluginStart(char *name, char *sig, char *desc) {
     prepare_models(zoal_atc::gui::join_path(plugin_root, "models"), &endpoint.capabilities);
     if (start_traffic(plugin_root, system_path)) {
       endpoint.capabilities.push_back("traffic_v1");
+      endpoint.capabilities.push_back(kTrafficFarCapability);
     }
     if (start_taxi_lights(plugin_root, system_path)) {
       endpoint.capabilities.push_back(zoal_atc::taxi::kTaxiRouteCapability);

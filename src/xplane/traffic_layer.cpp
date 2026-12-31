@@ -120,24 +120,31 @@ std::vector<traffic_labels::Target> label_targets() {
   if (anchors.empty()) {
     return out;
   }
-  const auto picture = zoal_atc::traffic::nearby(
-      *g_registry, zoal_atc::traffic::monotonic_seconds(), own_position());
+  const auto own = own_position();
   const gui::LabelRange range;
   for (const auto &anchor : anchors) {
-    const auto found =
-        std::find_if(picture.begin(), picture.end(), [&](const zoal_atc::traffic::Nearby &n) {
-          return n.identity.id == anchor.id;
-        });
-    if (found == picture.end()) {
-      continue;
-    }
     const bool tracked = anchor.id == g_tracked;
     if (!gui::label_shown(anchor.camera_distance_m, range, tracked)) {
       continue;
     }
+    const zoal_atc::traffic::Identity *who = g_registry->identity(anchor.id);
+    if (who == nullptr) {
+      continue;
+    }
+    // Only the aircraft tagged are worked out, from the state already drawn.
+    zoal_atc::traffic::Nearby seen{*who, anchor.sample};
+    if (own.valid) {
+      const auto &s = anchor.sample;
+      seen.has_own = true;
+      seen.distance_nm =
+          zoal_atc::traffic::distance_nm(own.lat_deg, own.lon_deg, s.lat_deg, s.lon_deg);
+      seen.bearing_deg =
+          zoal_atc::traffic::bearing_deg(own.lat_deg, own.lon_deg, s.lat_deg, s.lon_deg);
+      seen.relative_alt_ft = s.alt_ft_msl - own.alt_ft_msl;
+    }
     out.push_back(traffic_labels::Target{
-        gui::traffic_label(*found, anchor.camera_distance_m, range, g_tracked, g_followed),
-        anchor.x, anchor.y, anchor.z});
+        gui::traffic_label(seen, anchor.camera_distance_m, range, g_tracked, g_followed), anchor.x,
+        anchor.y, anchor.z});
   }
   return out;
 }
@@ -512,6 +519,7 @@ void tick() {
   for (const auto &received : inbox) {
     g_renderer->apply(g_registry->apply(received.frame, received.at));
   }
+  traffic_labels::set_populated(g_renderer->size() > 0);
   traffic_labels::tick();
   if (g_follow_pending) {
     g_follow_pending = false;

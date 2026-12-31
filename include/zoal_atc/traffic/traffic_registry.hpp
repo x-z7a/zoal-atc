@@ -56,6 +56,10 @@ public:
 
   [[nodiscard]] std::optional<Sample> state(const std::string &id, double local_time_s) const;
 
+  // Who a track is, or nullptr for one not known. Good until the next apply,
+  // expire or clear.
+  [[nodiscard]] const Identity *identity(const std::string &id) const;
+
   void for_each(const std::function<void(const Identity &)> &fn) const;
 
   [[nodiscard]] std::size_t size() const { return tracks_.size(); }

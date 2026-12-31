@@ -192,10 +192,15 @@ std::string logbook_file_name(const std::string &callsign, const std::string &at
 Logbook::Logbook(std::string root) : root_(std::move(root)) {}
 
 void Logbook::set_callsign(const std::string &callsign) {
-  std::lock_guard<std::mutex> lock(mutex_);
+  std::lock_guard<std::mutex> lock(callsign_mutex_);
   if (!callsign.empty()) {
     callsign_ = callsign;
   }
+}
+
+std::string Logbook::callsign() const {
+  std::lock_guard<std::mutex> lock(callsign_mutex_);
+  return callsign_;
 }
 
 void Logbook::set_keep(std::size_t keep) {
@@ -257,7 +262,8 @@ bool Logbook::record(const std::string &payload_json) {
   // Who said it: the pilot by their callsign, a controller by its position.
   std::string speaker;
   if (kind == "pilot") {
-    speaker = !spoken_by.empty() ? spoken_by : (!callsign_.empty() ? callsign_ : "PILOT");
+    const std::string own = callsign();
+    speaker = !spoken_by.empty() ? spoken_by : (!own.empty() ? own : "PILOT");
   } else {
     speaker = !station.empty() ? station : (!spoken_by.empty() ? spoken_by : "ATC");
   }
@@ -305,7 +311,7 @@ bool Logbook::record_flight(const telemetry::FlightRecord &flight) {
     if (fresh) {
       csv << kFlightsColumns;
     }
-    csv << date_of(out) << ',' << cell(callsign_) << ',' << cell(flight.aircraft_type) << ','
+    csv << date_of(out) << ',' << cell(callsign()) << ',' << cell(flight.aircraft_type) << ','
         << cell(flight.registration) << ',' << cell(flight.from) << ',' << cell(flight.to) << ','
         << clock_minutes(flight.out_ms) << ',' << clock_minutes(flight.off_ms) << ','
         << clock_minutes(flight.on_ms) << ',' << clock_minutes(flight.in_ms) << ',' << block << ','
@@ -390,10 +396,7 @@ std::vector<LoggedFlight> Logbook::flights() {
   return flights_;
 }
 
-std::uint64_t Logbook::flights_revision() const {
-  std::lock_guard<std::mutex> lock(mutex_);
-  return flights_revision_;
-}
+std::uint64_t Logbook::flights_revision() const { return flights_revision_.load(); }
 
 void Logbook::end_flight() {
   std::lock_guard<std::mutex> lock(mutex_);
@@ -403,7 +406,7 @@ void Logbook::end_flight() {
 
 const std::string &Logbook::flight_file(const std::string &at) {
   if (file_.empty()) {
-    file_ = logbook_file_name(callsign_, at);
+    file_ = logbook_file_name(callsign(), at);
   }
   return file_;
 }

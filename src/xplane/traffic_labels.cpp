@@ -12,6 +12,7 @@
 #include <XPLMDataAccess.h>
 #include <XPLMDisplay.h>
 #include <XPLMPlugin.h>
+#include <XPLMProcessing.h>
 #include <XPLMUtilities.h>
 
 #include <algorithm>
@@ -33,6 +34,9 @@ constexpr float kMarginBoxels = 120.0f;
 // represents the single simulator window in windowed mode.
 constexpr int kWindowedView = -1;
 
+// How often the monitor layout is read while the tags are up.
+constexpr float kSyncEveryS = 0.25f;
+
 struct Overlay {
   std::unique_ptr<ImguiWindow> window;
   ui::Typeface face;
@@ -42,6 +46,8 @@ struct Labels {
   std::map<int, std::unique_ptr<Overlay>> overlays;
   std::function<std::vector<Target>()> targets;
   bool enabled = false;
+  bool populated = false;                    // there is an aircraft to tag
+  float synced_at = 0.0f;                    // when the monitors were last read
   bool shown = true;                         // the pilot's toggle
   gui::LabelMode mode = gui::LabelMode::all; // the pilot's setting
   XPLMCommandRef command = nullptr;
@@ -170,7 +176,8 @@ bool sync_overlays() {
         continue;
       }
       it = overlays.emplace(monitor, std::move(overlay)).first;
-      it->second->window->set_visible(g_labels->enabled && g_labels->shown);
+      it->second->window->set_visible(g_labels->enabled && g_labels->populated && g_labels->shown &&
+                                      g_labels->mode != gui::LabelMode::off);
     }
     auto &window = *it->second->window;
     // Full-screen windows are kept on their own monitor by X-Plane.
@@ -184,8 +191,8 @@ bool sync_overlays() {
 }
 
 void apply_visibility() {
-  const bool visible =
-      g_labels->enabled && g_labels->shown && g_labels->mode != gui::LabelMode::off;
+  const bool visible = g_labels->enabled && g_labels->populated && g_labels->shown &&
+                       g_labels->mode != gui::LabelMode::off;
   if (visible) {
     sync_overlays();
   }
@@ -251,11 +258,25 @@ void set_mode(gui::LabelMode mode) {
   }
 }
 
+void set_populated(bool populated) {
+  if (g_labels && g_labels->populated != populated) {
+    g_labels->populated = populated;
+    apply_visibility();
+  }
+}
+
 void tick() {
-  if (!g_labels || !g_labels->enabled || !g_labels->shown ||
+  if (!g_labels || !g_labels->enabled || !g_labels->populated || !g_labels->shown ||
       g_labels->mode == gui::LabelMode::off) {
     return;
   }
+  // Monitors come and go, and a window is resized, rarely: not asked about
+  // every frame.
+  const float now = XPLMGetElapsedTime();
+  if (now >= g_labels->synced_at && now - g_labels->synced_at < kSyncEveryS) {
+    return;
+  }
+  g_labels->synced_at = now;
   sync_overlays();
 }
 
