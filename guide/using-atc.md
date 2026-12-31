@@ -245,7 +245,13 @@ no arrival in your flight plan you may be cleared direct without asking.
 At a busy airport in the United States landing on parallel runways, Approach tells
 you to expect the ILS even in good weather. Report the field in sight, or ask for
 the visual, if you want it. Your turn to base can come a little later than you
-expect, or with a climb, when it would lead you towards another arrival.
+expect, or with a climb, when it would lead you towards another arrival. If you
+are too close beside your final to turn onto it, you first get one more heading,
+about 20 degrees away from it, and the base after that.
+
+Tower may answer your call on final with *"continue"* and clear you to land a little
+later, when an aircraft is about to cross your runway and you are more than four
+miles out. Keep flying the approach; you do not have to call again.
 
 A few airports, like Queenstown, have only approaches that **curve between
 mountains** down to the runway, and there you fly the published path:
