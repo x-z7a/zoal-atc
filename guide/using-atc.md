@@ -155,7 +155,7 @@ below; small fields combine some of these.
 | Oceanic | Oceanic | Position reports over each reporting point | Report acknowledgements, levels and the handoff at the edge of the ocean area. No radar. |
 | Arrival | Approach | Check in with your altitude and the ATIS or "have the field" | Vectors, descents, speeds, the approach clearance and a handoff to Tower. |
 | Landing | Tower | *"Tower, Delta 123, ILS 24 at 8 miles"* | The landing clearance with the wind, or a go-around if the runway is not clear. |
-| Taxi in | Ground | *"Ground, Delta 123, clear of 24 at Kilo"* | A taxi route to the gate. |
+| Taxi in | Ground | *"Ground, Delta 123, clear of 24 at Kilo"* | A taxi route to the gate. If another aircraft takes that gate while you taxi, Ground gives you a new one without being asked: *"Gate A52 is occupied, taxi to Gate A48 via ..."*. |
 
 ### What each controller offers
 
@@ -335,6 +335,11 @@ the next hold short: *"continue taxi, hold short of runway two seven left"*.
 
 Cross only when Tower clears you across, and go promptly: the runway is held for
 you for a few minutes, not for good.
+
+Where the crossing is a long one, round the end of a runway for instance, Tower
+holds you for an arrival that is still four or five miles out: *"hold short of
+runway three five left, traffic four mile final"*. A short crossing waits only for
+one inside about three miles.
 
 If you have not moved when that time is up, or the runway is needed first, Tower
 takes the clearance back: *"cancel crossing clearance, hold position, hold short
