@@ -461,7 +461,8 @@ Being cleared for the approach is not always the last word.
 - **If you are lined up but far too high**, you are not cleared. You get a heading away from
   the final and are brought back in lower.
 - **If you are too close behind or beside another arrival**, Tower can send you around
-  from as far as six miles out. Go around as you would from lower down.
+  from as far as twenty miles out, and "go around, landing traffic" may be its answer
+  to your first call. Go around as you would from lower down.
 - **After a go-around**, the first heading from Approach comes with an altitude to climb
   to or maintain.
 
