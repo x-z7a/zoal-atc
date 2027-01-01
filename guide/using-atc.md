@@ -342,9 +342,10 @@ runway three five left, traffic four mile final"*. A short crossing waits only f
 one inside about three miles.
 
 If you have not moved when that time is up, or the runway is needed first, Tower
-takes the clearance back: *"cancel crossing clearance, hold position, hold short
-of runway 28R"*. Stay where you are and read it back. You do not have to ask
-again. Tower clears you across when the runway is free.
+takes the clearance back. It also does so when you set off and then stand for a minute
+before the line: *"cancel crossing clearance, hold position, hold short of runway
+28R"*. Stay where you are and read it back. You do not have to ask again. Tower clears
+you across when the runway is free.
 
 Some taxiways run beside a runway, or under its approach, and have that runway's
 hold line drawn across them. Ground tells you to hold short there as well. If your
@@ -400,6 +401,10 @@ Approach tries not to give a heading that leads you into somebody. You may stay 
 you have for up to a few minutes, or get the new one with a climb: *"turn right heading one
 zero zero, climb and maintain five thousand"*. It does not always find a clear one, so keep
 looking out.
+
+A descent can also be stopped above somebody, even one you were told about before:
+*"traffic, two o'clock, one mile, ..., descend and maintain one two thousand, expect
+lower"*. Level off there. The rest of the descent comes by itself.
 
 If one of you is already cleared for the approach, it is the other that is turned.
 
