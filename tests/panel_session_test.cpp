@@ -43,6 +43,7 @@ struct Rig {
   bool auto_readback = false;
   std::string stt_model = "small";
   std::string stt_device = "gpu";
+  bool stt_gpu = true;
   bool group_flight = false;
   std::string own_callsign;
   std::string label_mode = "all";
@@ -59,9 +60,10 @@ struct Rig {
         return R"({"simbriefPilotId":")" + pilot_id + R"(","theme":")" + theme + R"(","myVoice":)" +
                std::to_string(my_voice) + R"(,"autoReadback":)" +
                (auto_readback ? "true" : "false") + R"(,"sttModel":")" + stt_model +
-               R"(","sttModelInUse":"small","sttDevice":")" + stt_device + R"(","sttGpu":true)" +
-               R"(,"groupFlight":)" + (group_flight ? "true" : "false") + R"(,"ownCallsign":")" +
-               own_callsign + R"(","labelMode":")" + label_mode + R"("})";
+               R"(","sttModelInUse":"small","sttDevice":")" + stt_device + R"(","sttGpu":)" +
+               (stt_gpu ? "true" : "false") + R"(,"groupFlight":)" +
+               (group_flight ? "true" : "false") + R"(,"ownCallsign":")" + own_callsign +
+               R"(","labelMode":")" + label_mode + R"("})";
       };
       if (action == "settings") {
         local.push_back({action, payload});
@@ -402,6 +404,7 @@ void saves_the_speech_settings_locally() {
   expect_eq(rig.panel.stt_model(), "small", "small by default");
   expect_eq(rig.panel.stt_device(), "gpu", "on the GPU by default");
   expect_true(rig.panel.stt_gpu(), "the plugin says it has one");
+  expect_true(rig.panel.stt_runs_on_gpu(), "so the GPU is shown as chosen");
   rig.panel.set_stt_model("large", 0);
   expect_eq(rig.panel.stt_model(), "large", "shown at once");
   rig.panel.set_stt_device("cpu", 0);
@@ -411,6 +414,22 @@ void saves_the_speech_settings_locally() {
   expect_eq(rig.panel.stt_model(), "large", "and shown");
   expect_eq(rig.panel.stt_model_in_use(), "small", "while small still hears the pilot");
   expect_eq(rig.panel.stt_device(), "cpu", "and the CPU shown");
+  expect_true(rig.panel.stt_gpu(), "the GPU is still there");
+  expect_true(!rig.panel.stt_runs_on_gpu(), "but is not shown as chosen");
+  rig.panel.set_stt_device("gpu", 0);
+  rig.panel.pump(0, kWall);
+  expect_eq(rig.stt_device, "gpu", "and the pilot can go back to it");
+  expect_true(rig.panel.stt_runs_on_gpu(), "which is shown again");
+}
+
+// Without a GPU whisper runs on the CPU whatever the file says.
+void shows_the_cpu_when_there_is_no_gpu() {
+  Rig rig;
+  rig.stt_gpu = false;
+  rig.bring_up();
+  rig.panel.pump(0, kWall);
+  expect_eq(rig.panel.stt_device(), "gpu", "the GPU is what the file says");
+  expect_true(!rig.panel.stt_runs_on_gpu(), "but the CPU is what runs");
 }
 
 void saves_settings_locally() {
@@ -558,6 +577,7 @@ int main() {
   saves_the_label_mode_locally();
   saves_the_call_settings_locally();
   saves_the_speech_settings_locally();
+  shows_the_cpu_when_there_is_no_gpu();
   splits_a_json_array();
 
   if (g_failures != 0) {

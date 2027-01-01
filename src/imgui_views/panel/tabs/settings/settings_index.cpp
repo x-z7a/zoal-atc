@@ -333,8 +333,8 @@ void draw_stt_device(Flow &flow, PanelSession &session, PanelViewState &) {
                  : tr("No graphics card on this computer offers itself for speech "
                       "recognition, so speech is recognised on the CPU. Updating the "
                       "graphics driver may change that."),
-             {tr("GPU"), tr("CPU")}, gpu ? 0 : 1, session.settings_loaded() && gpu,
-             [&session, steady](int index) {
+             {tr("GPU"), tr("CPU")}, session.stt_runs_on_gpu() ? 0 : 1,
+             session.settings_loaded() && gpu, [&session, steady](int index) {
                session.set_stt_device(index == 0 ? "gpu" : "cpu", steady);
              });
 }

@@ -186,6 +186,9 @@ public:
   const std::string &stt_model_in_use() const { return stt_model_in_use_; }
   const std::string &stt_device() const { return stt_device_; }
   bool stt_gpu() const { return stt_gpu_; }
+  // Where whisper really runs, which is what the panel shows as chosen: the
+  // pilot's device, or the CPU whatever was chosen when there is no GPU.
+  bool stt_runs_on_gpu() const { return stt_gpu_ && stt_device_ != "cpu"; }
   // The four that were only lines in zoal_atc.cfg. All four are read when
   // X-Plane starts, so the panel changes them and says so rather than pretending
   // the cockpit changed under the flight.
