@@ -147,7 +147,7 @@ below; small fields combine some of these.
 | Phase | Who | What you say | What you get |
 | --- | --- | --- | --- |
 | Clearance | Delivery (or Ground) | *"Clearance, Delta 123, IFR to Atlanta"* | Route, departure procedure, altitude, departure frequency, squawk. Read it back. |
-| Pushback | Ground (or Apron) | *"Ground, Delta 123, gate B4, request pushback"* | Push approval, or a wait for traffic. |
+| Pushback | Ground (or Apron) | *"Ground, Delta 123, gate B4, request pushback"* | Push approval, or a wait for traffic. After landing, taxi to a gate and park first. |
 | Taxi | Ground | *"Ground, Delta 123, ready to taxi"* | Runway, taxi route and hold short. Read back the runway, the route and **every hold short**. |
 | Takeoff | Tower | *"Tower, Delta 123, holding short runway 22L, ready"* | Line up and wait, or the takeoff clearance with the wind. |
 | Climb | Departure, on the frequency Tower gives you (at a busy field it may not be the one in your clearance) | Check in with your altitude | Radar identification, climbs, headings, traffic, and a handoff to Center. |
@@ -377,7 +377,9 @@ you over on your assigned code. If your first call to Center asks for a level,
 flight level three five zero"*.
 
 Some departure procedures publish no altitude to climb to. On those, Departure gives you a
-climb when you check in.
+climb when you check in. Others stop at a low altitude, and as you come near it Departure
+gives you more: *"climb and maintain seven thousand, expect higher from Miami Oceanic"*. Climb
+to that altitude and stay there until the next controller gives you higher.
 
 ### Kept lower, or off a direct, for traffic
 
