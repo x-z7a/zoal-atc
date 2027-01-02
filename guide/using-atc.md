@@ -413,6 +413,17 @@ If one of you is already cleared for the approach, it is the other that is turne
 Such a warning replaces any older heading, altitude or taxi that had not been said yet.
 You are given a new one afterwards, so follow the warning and wait.
 
+### Coming down with Center
+
+Center starts your descent without being asked. If somebody is in the way below, it may
+bring you down in steps: *"descend and maintain flight level two five zero"*. Level off
+there. The rest of the descent comes by itself once the way down is clear.
+
+At a field with no Approach controller, Center brings you down to ten thousand feet, or as
+low as the high ground allows, and may send you to another Center frequency on the way. If
+the field has a tower, Center then guides you to the final and clears the approach. If it has
+none, nobody clears you for an approach there yet.
+
 ### Going around weather
 
 Center lets you leave your route to go around weather. Ask once you have checked in:
