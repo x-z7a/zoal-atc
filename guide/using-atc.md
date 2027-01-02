@@ -394,10 +394,14 @@ climb comes by itself once the traffic is clear. For a direct you asked for, ask
 
 ### Turned for traffic
 
-While you are being vectored, Approach may turn you away from another aircraft:
+Departure or Approach may turn you away from another aircraft:
 *"traffic, eleven o'clock, six miles, four thousand, E75L, turn right heading zero five
-zero"*. Turn promptly and read the heading back. It can point you away from the airport.
-You are given a heading back within a few minutes, so there is no need to ask.
+zero"*. Turn promptly and read the heading back.
+
+From Approach it can point you away from the airport. You are given a heading back within a
+few minutes, so there is no need to ask. Departure sends you back to your route once the
+other aircraft is out of the way: *"proceed direct MARCI"* or *"resume own navigation"*. Fly
+the heading until you hear that, or until the next controller tells you something else.
 
 Approach tries not to give a heading that leads you into somebody. You may stay on the one
 you have for up to a few minutes, or get the new one with a climb: *"turn right heading one
@@ -407,6 +411,10 @@ looking out.
 A descent can also be stopped above somebody, even one you were told about before:
 *"traffic, two o'clock, one mile, ..., descend and maintain one two thousand, expect
 lower"*. Level off there. The rest of the descent comes by itself.
+
+Center can stop your climb in the same way when you are catching up with somebody above you:
+*"traffic, six o'clock, one mile, ..., climb and maintain one three thousand"*. Level off
+there. The rest of the climb comes by itself.
 
 If one of you is already cleared for the approach, it is the other that is turned.
 
@@ -423,6 +431,16 @@ At a field with no Approach controller, Center brings you down to ten thousand f
 low as the high ground allows, and may send you to another Center frequency on the way. If
 the field has a tower, Center then guides you to the final and clears the approach. If it has
 none, nobody clears you for an approach there yet.
+
+With no arrival in your flight plan, Center may choose one for you: *"cleared direct SNDBR,
+SNDBR three arrival, landing east"*. If every arrival would take you a long way round, as it
+can when you first call close to the airport, you get none. You get your descent if you are
+still high, and Approach guides you to the runway.
+
+If the field changes runways while you are with Center, you may hear *"runway change, cleared
+via the RNDRZ four arrival, landing west"*. It can be the arrival you already have, flown
+another way at the end. Read it back, and choose the new runway in your flight computer.
+Hearing nothing does not mean the runway is the same: Approach tells you which one to expect.
 
 ### Going around weather
 
